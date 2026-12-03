@@ -1,0 +1,71 @@
+/* ==========================================================
+   Sign in / account — navbar button, floating button, dialog
+   ========================================================== */
+.nav-actions { display: flex; align-items: center; gap: 10px; }
+.signin-btn {
+  border: 1px solid var(--line); background: transparent; color: var(--ink);
+  padding: 11px 16px; font-size: .72rem; letter-spacing: .1em; text-transform: uppercase;
+  max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  transition: background .25s, color .25s, border-color .25s;
+}
+.signin-btn:hover { background: var(--green); border-color: var(--green); color: #fff; }
+.signin-btn:focus-visible, .account-fab:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+
+/* floating account button, left of the floating bag button */
+.account-fab {
+  position: fixed; z-index: 60; top: 16px; right: 118px;
+  border: 1px solid var(--line); background: var(--paper); color: var(--ink);
+  padding: 11px 14px; font-size: .72rem; letter-spacing: .1em; text-transform: uppercase;
+  max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  opacity: 0; pointer-events: none; transform: translateY(-12px);
+  transition: opacity .3s ease, transform .3s ease;
+}
+.account-fab.show { opacity: 1; pointer-events: auto; transform: none; }
+
+/* ---------- dialog ---------- */
+.auth-dialog {
+  width: min(460px, calc(100vw - 24px)); max-height: calc(100vh - 24px);
+  padding: 0; border: 1px solid var(--line); border-radius: 3px;
+  background: var(--paper); color: var(--ink); overflow: auto;
+  box-shadow: 0 30px 70px -30px rgba(25, 54, 44, .55);
+}
+.auth-dialog::backdrop { background: rgba(20, 20, 18, .5); }
+.auth-dialog[open] { animation: authIn .35s cubic-bezier(.22, 1, .36, 1); }
+@keyframes authIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.auth-close {
+  position: absolute; top: 12px; right: 12px; width: 38px; height: 38px;
+  border: 0; background: none; font-size: 1.1rem; color: var(--ink);
+}
+.auth-body { padding: 36px 34px 30px; }
+.auth-body h2 { margin: 8px 0 18px; font-size: 2.3rem; }
+.auth-tabs { display: flex; border-bottom: 1px solid var(--line); margin-bottom: 22px; }
+.auth-tabs button {
+  flex: 1; padding: 12px 0; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted);
+  font-size: .68rem; letter-spacing: .14em; text-transform: uppercase;
+}
+.auth-tabs button[aria-selected="true"] { color: var(--green); border-bottom-color: var(--green); }
+.auth-form { display: grid; gap: 14px; }
+.auth-form label { display: grid; gap: 6px; font-size: .75rem; }
+.auth-form input {
+  width: 100%; padding: 13px 12px; border: 1px solid var(--line); border-radius: 0;
+  background: rgba(246, 240, 232, .6); color: var(--ink); outline: none;
+}
+.auth-form input:focus { border-color: var(--green); }
+.auth-form input[readonly] { color: var(--muted); background: var(--paper-dark); }
+.auth-pass { position: relative; }
+.auth-pass input { padding-right: 64px; }
+.auth-pass button { position: absolute; right: 4px; top: 4px; bottom: 4px; padding: 0 12px; border: 0; background: none; font-size: .64rem; letter-spacing: .1em; text-transform: uppercase; color: var(--green); }
+.auth-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 460px) { .auth-two { grid-template-columns: 1fr; } .auth-body { padding: 32px 22px 24px; } }
+.auth-error { margin: 0; min-height: 1.2em; font-size: .76rem; color: #9b2c2c; }
+.auth-note { margin: 0; font-size: .66rem; line-height: 1.6; color: var(--muted); }
+.auth-submit { width: 100%; justify-content: center; }
+.auth-submit:disabled { opacity: .55; cursor: default; }
+.auth-unavailable { margin: 0 0 16px; padding: 12px 14px; background: var(--paper-dark); font-size: .78rem; line-height: 1.6; }
+.auth-actions { display: grid; gap: 10px; margin-top: 6px; }
+.auth-actions .button { justify-content: center; text-align: center; }
+.auth-who { margin: 0 0 16px; font-size: .8rem; color: var(--muted); }
+.auth-badge { display: inline-block; margin-left: 8px; padding: 2px 8px; background: var(--rose); color: var(--ink); font-size: .58rem; letter-spacing: .12em; text-transform: uppercase; }
+.auth-dialog [hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { .auth-dialog[open] { animation: none; } }
+@media (max-width: 800px) { .signin-btn { padding: 10px 12px; } .nav-actions { gap: 8px; } .account-fab { right: 112px; } }

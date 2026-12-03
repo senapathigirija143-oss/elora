@@ -1,0 +1,8 @@
+{
+  "name": "elora-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ELORA ART & THREAD website with a small upload server",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}

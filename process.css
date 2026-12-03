@@ -1,0 +1,80 @@
+/* ==========================================================
+   "How your piece is made" — scroll-driven illustrated steps
+   The pictures move ONLY while the visitor scrolls vertically.
+   ========================================================== */
+.process { background: var(--paper); padding: 120px 8vw 30px; }
+.process-head { max-width: 640px; }
+.process-head h2 { margin-bottom: 14px; }
+.process-intro { margin: 0; max-width: 430px; font-size: .95rem; line-height: 1.9; color: var(--muted); }
+
+.process-track {
+  position: relative;
+  margin-top: 40px;
+  height: calc(100vh + 3 * 80vh);
+  height: calc(100svh + 3 * 80svh);
+}
+.process-stage {
+  position: sticky;
+  top: clamp(12px, 5vh, 40px);
+  height: min(84vh, 700px);
+  height: min(84svh, 700px);
+  display: grid;
+  grid-template-columns: .8fr 1.2fr;
+  gap: 5vw;
+  align-items: center;
+}
+
+/* ---------- steps ---------- */
+.proc-steps { position: relative; list-style: none; margin: 0; padding: 0 0 0 30px; display: grid; gap: 26px; }
+.proc-steps::before, .proc-steps::after { content: ""; position: absolute; left: 0; top: 6px; bottom: 6px; width: 2px; }
+.proc-steps::before { background: var(--line); }
+.proc-steps::after { background: var(--green); transform-origin: top; transform: scaleY(var(--p, 0)); }
+.proc-step { opacity: .38; transition: opacity .5s ease; }
+.proc-step.is-active { opacity: 1; }
+.proc-step-btn { display: flex; align-items: baseline; gap: 16px; padding: 0; border: 0; background: none; color: inherit; text-align: left; }
+.proc-num { font-size: .66rem; letter-spacing: .2em; color: var(--muted); }
+.proc-title { font: 400 clamp(1.8rem, 3.2vw, 2.9rem)/1.1 var(--serif); letter-spacing: -.04em; }
+.proc-step.is-active .proc-title { color: var(--green); }
+.proc-step-btn:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; }
+.proc-text {
+  max-width: 340px; margin: 0; padding-left: 40px;
+  font-size: .92rem; line-height: 1.8; color: var(--muted);
+  max-height: 0; opacity: 0; overflow: hidden; transform: translateY(8px);
+  transition: max-height .6s ease, opacity .5s ease .1s, transform .6s ease .1s;
+}
+.proc-step.is-active .proc-text { max-height: 170px; opacity: 1; transform: none; margin-top: 10px; }
+
+/* ---------- picture ---------- */
+.proc-visual {
+  position: relative; height: 100%; max-height: 640px;
+  border: 1px solid var(--line); border-radius: 3px; overflow: hidden;
+  background: linear-gradient(180deg, #f1e9dd 0%, #e9dfd2 62%, #ddd0bc 100%);
+}
+.proc-scene { position: absolute; inset: 0; margin: 0; opacity: 0; transition: opacity .5s ease; }
+.proc-scene.is-active { opacity: 1; }
+.proc-scene svg { display: block; width: 100%; height: 100%; }
+.petal { fill: #e7aaa4; stroke: #c98f84; stroke-width: 2; opacity: 0; }
+
+/* ---------- phone ---------- */
+@media (max-width: 800px) {
+  .process { padding: 90px 7vw 20px; }
+  .process-track { height: calc(100vh + 3 * 70vh); height: calc(100svh + 3 * 70svh); }
+  .process-stage { grid-template-columns: 1fr; grid-template-rows: auto 1fr; gap: 18px; align-items: start; top: 8px; height: min(90vh, 720px); height: min(90svh, 720px); }
+  .proc-visual { order: -1; height: 40svh; min-height: 250px; max-height: none; }
+  .proc-steps { gap: 10px; padding-left: 22px; }
+  .proc-title { font-size: 1.5rem; }
+  .proc-text { padding-left: 34px; }
+}
+
+/* ---------- reduced motion: no pinning, final pictures shown in a grid ---------- */
+.process.is-static .process-track { height: auto; }
+.process.is-static .process-stage { position: static; height: auto; grid-template-columns: 1fr; gap: 36px; }
+.process.is-static .proc-visual { order: 2; height: auto; max-height: none; border: 0; background: none; display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; overflow: visible; }
+.process.is-static .proc-scene { position: relative; opacity: 1; aspect-ratio: 600 / 440; border: 1px solid var(--line); background: linear-gradient(180deg, #f1e9dd, #ddd0bc); }
+.process.is-static .proc-step { opacity: 1; }
+.process.is-static .proc-text { max-height: none; opacity: 1; transform: none; margin-top: 8px; }
+.process.is-static .proc-steps::after { display: none; }
+@media (max-width: 800px) { .process.is-static .proc-visual { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) {
+  .proc-step, .proc-text, .proc-scene { transition-duration: .01ms !important; transition-delay: 0s !important; }
+}

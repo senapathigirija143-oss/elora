@@ -1,0 +1,190 @@
+/* ==========================================================
+   Lookbook hero for the collections section
+   - .lookbook-track is a tall scroll track; .lookbook sticks inside it
+   - scrolling through the track steps through the looks
+   Scoped to .lookbook*, .lb-*. Uses the site's tokens.
+   ========================================================== */
+
+.lookbook-track {
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  position: relative;
+  margin: 48px 0 90px;
+  height: calc(100vh + (var(--n, 4) - 1) * 62vh);
+  height: calc(100svh + (var(--n, 4) - 1) * 62svh);
+}
+
+.lookbook {
+  position: sticky;
+  top: clamp(12px, 5vh, 40px);
+  height: min(86vh, 780px);
+  height: min(86svh, 780px);
+  display: grid;
+  grid-template-columns: minmax(190px, 23%) 1fr;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--paper);
+}
+
+/* ---------- left column: the pieces in this look ---------- */
+.lb-products {
+  position: relative;
+  border-right: 1px solid var(--line);
+  background: rgba(246, 240, 232, .92);
+}
+.lb-pair {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(14px);
+  transition: opacity .18s ease, transform .18s ease, visibility 0s linear .18s;
+}
+.lb-pair.is-active {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity .55s ease .3s, transform .7s var(--ease) .3s, visibility 0s;
+}
+.lb-card {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 16px 14px;
+}
+.lb-card + .lb-card { border-top: 1px solid var(--line); }
+.lb-card-img { position: relative; flex: 1 1 0; min-height: 0; }
+.lb-card-img img {
+  position: absolute; inset: 6px 4px 2px;
+  width: calc(100% - 8px); height: calc(100% - 8px);
+  object-fit: contain;
+}
+.lb-card-info { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; padding-top: 8px; }
+.lb-card-name { margin: 0; font-size: .56rem; letter-spacing: .13em; text-transform: uppercase; line-height: 1.5; }
+.lb-card-price { margin: 2px 0 0; font-size: .62rem; color: var(--muted); }
+.lb-card-text { margin: 2px 0 0; font-size: .64rem; line-height: 1.55; color: var(--muted); }
+.lb-icon-btn {
+  display: grid; place-items: center;
+  width: 34px; height: 34px; padding: 0;
+  border: 1px solid var(--line); border-radius: 50%;
+  background: transparent; color: var(--ink);
+  transition: background .25s, color .25s, border-color .25s, transform .2s ease;
+}
+.lb-icon-btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.4; }
+.lb-icon-btn:active { transform: scale(.94); }
+.lb-heart { position: absolute; z-index: 2; top: 12px; right: 12px; width: 30px; height: 30px; border-color: transparent; }
+.lb-heart[aria-pressed="true"] svg { fill: var(--green); stroke: var(--green); }
+.lb-icon-btn:focus-visible, .lb-figure:focus-visible, .lb-link:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+
+/* ---------- stage ---------- */
+.lb-stage {
+  position: relative;
+  overflow: hidden;
+  touch-action: pan-y;               /* vertical scrolling stays native; horizontal swipes step looks */
+  background: linear-gradient(180deg, #f1e9dd 0%, #e9dfd2 58%, #ddd0bc 100%);
+}
+.lb-figures { position: absolute; inset: 0; }
+.lb-figure {
+  position: absolute;
+  left: 0; top: 0;
+  height: calc(var(--fh, 400) * 1px);
+  padding: 0; border: 0; background: none;
+  transform-origin: 50% 0;
+  cursor: pointer;
+  will-change: transform, filter, opacity;
+  transition: transform .9s var(--ease), filter .9s var(--ease), opacity .6s ease;
+}
+.lb-figure[aria-current="true"] { cursor: default; }
+.lb-figure img {
+  display: block; width: auto; height: 100%;
+  object-fit: contain; pointer-events: none; user-select: none;
+  filter: drop-shadow(0 22px 22px rgba(60, 45, 25, .16));
+}
+
+/* top right: collection text */
+.lb-meta { position: absolute; z-index: 5; top: 26px; right: 30px; max-width: 250px; text-align: right; pointer-events: none; }
+.lb-label { margin: 0; font-size: .56rem; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+.lb-season { margin: 6px 0 10px; font-size: .98rem; font-weight: 500; letter-spacing: .2em; text-transform: uppercase; }
+.lb-blurb { margin: 0; font-size: .64rem; line-height: 1.7; color: var(--muted); }
+
+/* bottom right: caption + look number */
+.lb-captions { position: absolute; z-index: 5; right: 30px; bottom: 26px; width: 260px; height: 110px; pointer-events: none; }
+.lb-caption {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: flex-end; justify-content: flex-end; text-align: right;
+  opacity: 0; visibility: hidden; transform: translateY(12px);
+  transition: opacity .16s ease, transform .16s ease, visibility 0s linear .16s;
+}
+.lb-caption.is-active {
+  opacity: 1; visibility: visible; transform: none;
+  transition: opacity .5s ease .34s, transform .7s var(--ease) .34s, visibility 0s;
+}
+.lb-script { margin: 0; font: italic 1.15rem var(--serif); color: var(--green); }
+.lb-number { margin: 4px 0 0; font-size: 1.55rem; font-weight: 300; letter-spacing: .22em; }
+.lb-link {
+  pointer-events: auto; margin-top: 10px; padding: 3px 0;
+  border-bottom: 1px solid var(--ink);
+  font-size: .56rem; letter-spacing: .16em; text-transform: uppercase;
+}
+
+/* bottom left: controls */
+.lb-controls { position: absolute; z-index: 5; left: 26px; bottom: 26px; display: flex; align-items: center; gap: 12px; }
+.lb-nav { width: 48px; height: 48px; background: rgba(246, 240, 232, .7); }
+.lb-nav[aria-disabled="true"] { opacity: .35; cursor: default; }
+.lb-progress { position: relative; width: 90px; height: 1px; margin-left: 6px; background: var(--line); overflow: hidden; }
+.lb-progress > span {
+  position: absolute; inset: 0; background: var(--green);
+  transform-origin: left center; transform: scaleX(var(--p, .25));
+  transition: transform .9s var(--ease);
+}
+.lb-live { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (hover: hover) and (pointer: fine) {
+  .lb-icon-btn:hover:not([aria-disabled="true"]):not(.lb-heart) { background: var(--green); border-color: var(--green); color: var(--paper); }
+  .lb-heart:hover { border-color: var(--line); }
+  .lb-figure[aria-current="false"]:hover img { filter: drop-shadow(0 22px 22px rgba(60, 45, 25, .16)) brightness(1.04); }
+}
+
+/* ---------- phone / small tablet ---------- */
+@media (max-width: 800px) {
+  .lookbook-track {
+    margin: 36px -7vw 64px;
+    height: calc(100vh + (var(--n, 4) - 1) * 52vh);
+    height: calc(100svh + (var(--n, 4) - 1) * 52svh);
+  }
+  .lookbook {
+    top: 8px;
+    height: min(90vh, 720px);
+    height: min(90svh, 720px);
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr auto;
+    border-left: 0; border-right: 0; border-radius: 0;
+  }
+  .lb-stage { order: 1; }
+  .lb-products { order: 2; height: 112px; border-right: 0; border-top: 1px solid var(--line); }
+  .lb-pair { flex-direction: row; }
+  .lb-card { flex-direction: row; align-items: center; gap: 10px; padding: 10px 12px; }
+  .lb-card + .lb-card { border-top: 0; border-left: 1px solid var(--line); }
+  .lb-card-img { flex: 0 0 56px; height: 100%; padding: 0; }
+  .lb-card-info { flex: 1; min-width: 0; flex-direction: column; align-items: flex-start; justify-content: center; padding: 0; }
+  .lb-card-info .lb-icon-btn { margin-top: 6px; width: 32px; height: 32px; }
+  .lb-card-text { font-size: .6rem; }
+  .lb-heart { top: 6px; right: 6px; width: 26px; height: 26px; }
+  .lb-meta { top: 16px; right: 16px; max-width: 170px; }
+  .lb-season { font-size: .78rem; margin: 4px 0 6px; }
+  .lb-blurb { display: none; }
+  .lb-captions { right: 16px; bottom: 16px; width: 190px; height: 96px; }
+  .lb-script { font-size: 1rem; }
+  .lb-number { font-size: 1.2rem; }
+  .lb-controls { left: 16px; bottom: 16px; gap: 8px; }
+  .lb-progress { width: 44px; }
+}
+
+/* ---------- reduced motion: changes are immediate ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .lookbook *, .lookbook *::before, .lookbook *::after { transition-duration: .01ms !important; transition-delay: 0s !important; }
+}

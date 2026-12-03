@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex, nofollow" />
+<title>ELORA — Lookbook admin</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<style>
+  :root { --paper:#f6f0e8; --paper-dark:#e9dfd2; --rose:#dcb7ac; --green:#244b3d; --green-dark:#19362c; --ink:#28251f; --muted:#746d63; --line:rgba(40,37,31,.17); }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:400 15px/1.6 "DM Sans", sans-serif; }
+  [hidden] { display:none !important; }
+  .back-link { display:inline-block; margin-bottom:10px; padding:4px 0; font-size:.7rem; letter-spacing:.14em; text-transform:uppercase; color:var(--green); text-decoration:none; border-bottom:1px solid transparent; }
+  .back-link:hover { border-bottom-color:var(--green); }
+  .back-link:focus-visible { outline:2px solid var(--green); outline-offset:3px; }
+  header { padding:28px 6vw; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; }
+  h1 { margin:0; font:400 1.8rem "Playfair Display", Georgia, serif; letter-spacing:-.02em; }
+  h1 em { color:var(--green); }
+  h2 { margin:0 0 14px; font:400 1.35rem "Playfair Display", Georgia, serif; }
+  .warn { margin:0; font-size:.78rem; color:var(--muted); max-width:380px; }
+  main { max-width:1100px; margin:0 auto; padding:32px 6vw 90px; display:grid; gap:28px; }
+  section { background:#fbf8f3; border:1px solid var(--line); padding:26px; }
+  .step { font-size:.62rem; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); margin:0 0 6px; }
+  label { display:grid; gap:6px; font-size:.78rem; margin-bottom:14px; }
+  input[type=text], input[type=number], textarea { width:100%; padding:11px 12px; border:1px solid var(--line); background:rgba(246,240,232,.6); font:inherit; color:var(--ink); border-radius:0; }
+  input:focus, textarea:focus, button:focus-visible { outline:2px solid var(--green); outline-offset:2px; }
+  input[type=file] { font:inherit; font-size:.8rem; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .cols { display:grid; grid-template-columns:1.1fr .9fr; gap:28px; }
+  @media (max-width:800px){ .row, .cols { grid-template-columns:1fr; } }
+  button { font:inherit; cursor:pointer; }
+  .btn { padding:13px 20px; border:0; background:var(--green); color:#fff; font-size:.7rem; letter-spacing:.1em; text-transform:uppercase; }
+  .btn:hover { background:var(--green-dark); }
+  .btn.light { background:transparent; color:var(--ink); border:1px solid var(--line); }
+  .btn:disabled { opacity:.4; cursor:default; }
+  .preview { aspect-ratio:4/5; border:1px solid var(--line); display:grid; place-items:center; overflow:hidden;
+    background:conic-gradient(#e6e0d6 25%,#f4efe7 0 50%,#e6e0d6 0 75%,#f4efe7 0) 0 0/20px 20px; }
+  .preview canvas { max-width:100%; max-height:100%; }
+  .hint { font-size:.72rem; color:var(--muted); margin:6px 0 0; }
+  .range { display:flex; align-items:center; gap:12px; }
+  .range input { flex:1; }
+  .list { display:grid; gap:12px; }
+  .item { display:grid; grid-template-columns:72px 1fr auto; gap:14px; align-items:center; padding:12px; border:1px solid var(--line); background:var(--paper); }
+  .item img { width:72px; height:84px; object-fit:contain; background:var(--paper-dark); }
+  .item .fields { display:grid; grid-template-columns:2fr 1fr 2fr; gap:10px; }
+  @media (max-width:800px){ .item { grid-template-columns:56px 1fr; } .item .fields { grid-template-columns:1fr; } .item .acts { grid-column:1/-1; } }
+  .item input { padding:8px 10px; font-size:.8rem; }
+  .acts { display:flex; gap:6px; }
+  .acts button { width:34px; height:34px; border:1px solid var(--line); background:transparent; }
+  .acts button:hover { background:var(--green); color:#fff; }
+  .msg { font-size:.8rem; margin:10px 0 0; min-height:1.2em; }
+  .msg.err { color:#9b2c2c; }
+  ol { margin:10px 0 0; padding-left:20px; font-size:.82rem; }
+  code { background:var(--paper-dark); padding:1px 5px; }
+  .cust { display:grid; grid-template-columns:1.3fr 1fr 1fr 1.7fr auto; gap:10px; align-items:center; padding:10px 12px; border:1px solid var(--line); background:var(--paper); font-size:.8rem; }
+  .cust small { display:block; color:var(--muted); font-size:.68rem; }
+  @media (max-width:800px){ .cust { grid-template-columns:1fr auto; } .cust span:nth-child(n+2):nth-child(-n+4) { grid-column:1/-1; } }
+  .tag { display:inline-block; font-size:.6rem; letter-spacing:.1em; text-transform:uppercase; background:var(--rose); padding:2px 7px; margin-left:8px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <a class="back-link" href="index.html">← Back to shop</a>
+    <h1>ELORA <em>lookbook admin</em></h1>
+  </div>
+  <p class="warn">Private tool for the shop owner. It runs only in your browser and saves nothing online. Keep this file on your computer; do not upload it to the live website.</p>
+</header>
+
+<main>
+  <section>
+    <p class="step">Step 1</p>
+    <h2>Connect</h2>
+    <div id="serverBox" hidden>
+      <p class="msg" id="srvMsg" style="margin-top:0">Connected to your website server. Sign in as admin to publish changes.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;max-width:640px" id="loginRow">
+        <input type="text" id="fEmail" placeholder="Admin email" autocomplete="username" aria-label="Admin email" style="flex:1;min-width:180px;padding:11px 12px;border:1px solid var(--line);background:rgba(246,240,232,.6);font:inherit">
+        <input type="password" id="fPass" placeholder="Password" autocomplete="current-password" aria-label="Password" style="flex:1;min-width:160px;padding:11px 12px;border:1px solid var(--line);background:rgba(246,240,232,.6);font:inherit">
+        <button class="btn" id="loginBtn" type="button">Sign in</button>
+      </div>
+      <button class="btn light" id="logoutBtn" type="button" hidden>Sign out</button>
+      <p class="hint">You can also sign in on the shop itself with the same admin details. Your current clothes load automatically.</p>
+    </div>
+    <div id="offlineBox">
+      <p class="hint" style="margin-top:0">Offline mode: this page is not connected to a server, so it prepares files for you to upload. Choose the <code>looks.js</code> file from your website folder so your existing clothes are kept.</p>
+      <input type="file" id="openFile" accept=".js,.json,text/javascript" />
+      <p class="msg" id="openMsg"></p>
+    </div>
+  </section>
+
+  <section>
+    <p class="step">Step 2</p>
+    <h2>Add a piece</h2>
+    <div class="cols">
+      <form id="addForm" novalidate>
+        <label>Name <input type="text" id="fName" placeholder="e.g. Sunflower Embroidered Blouse" required></label>
+        <div class="row">
+          <label>Price (₹) <input type="number" id="fPrice" min="0" step="1" placeholder="1499" required></label>
+          <label>Short caption (shown in italics) <input type="text" id="fCaption" placeholder="e.g. Sunflowers in bloom"></label>
+        </div>
+        <label>Close-up description <textarea id="fText" rows="2" placeholder="One sentence about this piece. Only say what is true."></textarea></label>
+        <label>Describe the photo for screen readers <input type="text" id="fAlt" placeholder="Leave empty to use the name"></label>
+        <label>Garment photo — choose a JPG, PNG or WebP from your phone, tablet or computer (a plain background works best)
+          <input type="file" id="fPhoto" accept="image/*" required>
+        </label>
+        <label style="grid-auto-flow:column;justify-content:start;align-items:center;gap:10px"><input type="checkbox" id="fRemove" checked> Remove the background automatically</label>
+        <label>How strongly to remove the background
+          <span class="range"><input type="range" id="fTol" min="8" max="90" value="36"><output id="tolOut">36</output></span>
+          <span class="hint">If part of the garment disappears, lower it. If background is left, raise it.</span>
+        </label>
+        <label>Close-up photo (optional; the garment photo is used if empty)
+          <input type="file" id="fDetail" accept="image/*">
+        </label>
+        <button type="submit" class="btn" id="addBtn" disabled>Add to lookbook</button>
+        <p class="msg" id="addMsg" role="status"></p>
+      </form>
+      <div>
+        <div class="preview" id="preview"><span class="hint">Preview appears here</span></div>
+        <p class="hint">Preview of the cut-out on a checkerboard. Checkerboard showing means transparent.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <p class="step">Step 3</p>
+    <h2>Your looks <span id="count" class="tag">0</span></h2>
+    <p class="hint" style="margin-top:0">The order here is the order of the loop. Edit names and prices directly.</p>
+    <div class="list" id="list"></div>
+    <label style="margin-top:18px;max-width:320px">Seconds between automatic changes (0 = no automatic loop)
+      <input type="number" id="fAuto" min="0" max="30" step="0.5" value="3.6">
+    </label>
+  </section>
+
+  <section>
+    <p class="step">Step 4</p>
+    <h2>Publish</h2>
+    <div id="serverHow" hidden>
+      <button class="btn" id="publishBtn" type="button" disabled>Publish to website</button>
+      <p class="hint">Uploads your photos and updates the live lookbook straight away. Reload the shop to see the change.</p>
+    </div>
+    <div id="offlineHow">
+      <button class="btn" id="dlJs" type="button">Download looks.js</button>
+      <button class="btn light" id="dlImgs" type="button">Download new images</button>
+      <ol>
+        <li>Put the downloaded <code>looks.js</code> in your website folder, replacing the old one.</li>
+        <li>Put the downloaded image files in <code>images/lookbook/</code>.</li>
+        <li>Upload both to your website hosting, then refresh the site.</li>
+      </ol>
+    </div>
+    <p class="msg" id="exMsg" role="status"></p>
+    <p class="hint">Removed a look? Its image file stays in the folder; delete it by hand if you like. The shop's bag uses the name and price shown here.</p>
+  </section>
+  <section id="custSection" hidden>
+    <p class="step">Admin</p>
+    <h2>Registered customers <span id="custCount" class="tag">0</span></h2>
+    <label style="max-width:360px">Search<input type="text" id="custSearch" placeholder="Name, phone, place or email"></label>
+    <div class="list" id="custList"></div>
+    <p class="msg" id="custMsg" role="status"></p>
+    <button class="btn light" id="custCsv" type="button">Download list (CSV)</button>
+  </section>
+</main>
+
+<script>
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const MAX_FIG = 1000, MAX_DETAIL = 640;
+  let looks = [];                 // current list (same shape as looks.js)
+  const pending = new Map();      // filename -> Blob for images that are new in this session
+  const thumbs = new Map();       // filename -> object URL for preview of new images
+  let photoImg = null, work = null;
+
+  /* ---------- helpers ---------- */
+  const slug = s => (s || "look").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "look";
+  const loadImage = file => new Promise((res, rej) => {
+    const url = URL.createObjectURL(file); const im = new Image();
+    im.onload = () => { URL.revokeObjectURL(url); res(im); }; im.onerror = () => rej(new Error("Could not read that image.")); im.src = url;
+  });
+  const toBlob = (canvas, type, q) => new Promise(res => canvas.toBlob(b => res(b), type, q));
+  function scaled(img, max) {
+    const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement("canvas"); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    c.getContext("2d", { willReadFrequently: true }).drawImage(img, 0, 0, c.width, c.height); return c;
+  }
+
+  /* ---------- background removal (flood fill from the edges) ---------- */
+  function removeBackground(src, tol) {
+    const c = document.createElement("canvas"); c.width = src.width; c.height = src.height;
+    const ctx = c.getContext("2d", { willReadFrequently: true }); ctx.drawImage(src, 0, 0);
+    const w = c.width, h = c.height, im = ctx.getImageData(0, 0, w, h), d = im.data;
+    // background colour = median colour of the outer border
+    const t = Math.max(2, Math.round(Math.min(w, h) * .01)), R = [], G = [], B = [];
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      if (x < t || y < t || x >= w - t || y >= h - t) { const i = (y * w + x) * 4; R.push(d[i]); G.push(d[i + 1]); B.push(d[i + 2]); }
+    }
+    const med = a => a.sort((p, q) => p - q)[a.length >> 1]; const br = med(R), bg = med(G), bb = med(B);
+    const lim = (tol * 1.732) ** 2;
+    const isBg = p => { const i = p * 4; if (d[i + 3] < 16) return true; const dr = d[i] - br, dg = d[i + 1] - bg, db = d[i + 2] - bb; return dr * dr + dg * dg + db * db <= lim; };
+    const bgMask = new Uint8Array(w * h), stack = new Int32Array(w * h); let sp = 0;
+    const push = p => { if (!bgMask[p] && isBg(p)) { bgMask[p] = 1; stack[sp++] = p; } };
+    for (let x = 0; x < w; x++) { push(x); push((h - 1) * w + x); }
+    for (let y = 0; y < h; y++) { push(y * w); push(y * w + w - 1); }
+    while (sp) {
+      const p = stack[--sp], x = p % w;
+      if (x > 0) push(p - 1); if (x < w - 1) push(p + 1); if (p >= w) push(p - w); if (p < w * (h - 1)) push(p + w);
+    }
+    // keep only the biggest foreground piece (drops stray specks)
+    const lab = new Int32Array(w * h); let best = 0, bestN = 0, cur = 0;
+    for (let s = 0; s < w * h; s++) {
+      if (bgMask[s] || lab[s]) continue; cur++; let n = 0; sp = 0; stack[sp++] = s; lab[s] = cur;
+      while (sp) { const p = stack[--sp]; n++; const x = p % w;
+        const q = [x > 0 ? p - 1 : -1, x < w - 1 ? p + 1 : -1, p >= w ? p - w : -1, p < w * (h - 1) ? p + w : -1];
+        for (const z of q) if (z >= 0 && !bgMask[z] && !lab[z]) { lab[z] = cur; stack[sp++] = z; } }
+      if (n > bestN) { bestN = n; best = cur; }
+    }
+    for (let p = 0; p < w * h; p++) {
+      const fg = !bgMask[p] && lab[p] === best; let a = fg ? 255 : 0;
+      if (fg) { const x = p % w; if ((x > 0 && !(!bgMask[p - 1] && lab[p - 1] === best)) || (x < w - 1 && !(!bgMask[p + 1] && lab[p + 1] === best)) ||
+        (p >= w && !(!bgMask[p - w] && lab[p - w] === best)) || (p < w * (h - 1) && !(!bgMask[p + w] && lab[p + w] === best))) a = 170; }
+      d[p * 4 + 3] = a;
+    }
+    ctx.putImageData(im, 0, 0); return c;
+  }
+  function trim(c, pad = 6) {
+    const ctx = c.getContext("2d", { willReadFrequently: true }), w = c.width, h = c.height, d = ctx.getImageData(0, 0, w, h).data;
+    let x0 = w, y0 = h, x1 = 0, y1 = 0;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 12) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 <= x0 || y1 <= y0) return c;
+    x0 = Math.max(0, x0 - pad); y0 = Math.max(0, y0 - pad); x1 = Math.min(w - 1, x1 + pad); y1 = Math.min(h - 1, y1 + pad);
+    const o = document.createElement("canvas"); o.width = x1 - x0 + 1; o.height = y1 - y0 + 1;
+    o.getContext("2d").drawImage(c, x0, y0, o.width, o.height, 0, 0, o.width, o.height); return o;
+  }
+
+  /* ---------- preview ---------- */
+  async function refreshPreview() {
+    const box = $("preview");
+    if (!photoImg) { box.innerHTML = '<span class="hint">Preview appears here</span>'; work = null; return; }
+    const base = scaled(photoImg, MAX_FIG);
+    work = $("fRemove").checked ? trim(removeBackground(base, +$("fTol").value)) : base;
+    box.innerHTML = ""; box.append(work);
+  }
+  $("fTol").addEventListener("input", () => { $("tolOut").textContent = $("fTol").value; refreshPreview(); });
+  $("fRemove").addEventListener("change", refreshPreview);
+  $("fPhoto").addEventListener("change", async e => {
+    const f = e.target.files[0]; $("addBtn").disabled = true; photoImg = null;
+    if (!f) return refreshPreview();
+    try { photoImg = await loadImage(f); await refreshPreview(); $("addBtn").disabled = false; $("addMsg").textContent = ""; }
+    catch (err) { $("addMsg").textContent = err.message; $("addMsg").className = "msg err"; }
+  });
+
+  /* ---------- add ---------- */
+  $("addForm").addEventListener("submit", async e => {
+    e.preventDefault(); const msg = $("addMsg"); msg.className = "msg";
+    const name = $("fName").value.trim(), price = Number($("fPrice").value);
+    if (!name || !(price >= 0) || $("fPrice").value === "" || !work) { msg.className = "msg err"; msg.textContent = "Please add a name, a price and a garment photo."; return; }
+    const file = `${slug(name)}-${Date.now().toString(36)}`;
+    const figName = `${file}.webp`, detName = `${file}-detail.webp`;
+    const figBlob = await toBlob(work, "image/webp", .86);
+    const detSrc = $("fDetail").files[0] ? await loadImage($("fDetail").files[0]) : photoImg;
+    const detBlob = await toBlob(scaled(detSrc, MAX_DETAIL), "image/webp", .84);
+    pending.set(figName, figBlob); pending.set(detName, detBlob);
+    thumbs.set(figName, URL.createObjectURL(figBlob)); thumbs.set(detName, URL.createObjectURL(detBlob));
+    const nextId = Math.max(100, ...looks.map(l => Number(l.product && l.product.id) || 0)) + 1;
+    looks.push({
+      id: file, figure: `images/lookbook/${figName}`, w: work.width, h: work.height,
+      alt: $("fAlt").value.trim() || name,
+      caption: $("fCaption").value.trim() || name,
+      product: { id: nextId, name, price, image: `images/lookbook/${figName}` },
+      detail: { image: `images/lookbook/${detName}`, alt: `Close-up of ${name}.`, label: "Detail", text: $("fText").value.trim() }
+    });
+    $("addForm").reset(); $("tolOut").textContent = "36"; photoImg = null; work = null; $("addBtn").disabled = true; refreshPreview();
+    msg.textContent = `Added “${name}”. Scroll down to save.`; render();
+  });
+
+  /* ---------- list ---------- */
+  function thumbFor(look) { const f = look.figure.split("/").pop(); return thumbs.get(f) || look.figure; }
+  function render() {
+    $("count").textContent = looks.length;
+    const list = $("list"); list.innerHTML = "";
+    looks.forEach((look, i) => {
+      const item = document.createElement("div"); item.className = "item";
+      const img = new Image(); img.src = thumbFor(look); img.alt = "";
+      const f = document.createElement("div"); f.className = "fields";
+      const mk = (val, type, label, on) => { const inp = document.createElement("input"); inp.type = type; inp.value = val; inp.setAttribute("aria-label", label); inp.addEventListener("input", () => on(inp.value)); return inp; };
+      f.append(
+        mk(look.product.name, "text", "Name", v => { look.product.name = v; }),
+        mk(look.product.price, "number", "Price in rupees", v => { look.product.price = Number(v) || 0; }),
+        mk(look.caption, "text", "Caption", v => { look.caption = v; })
+      );
+      const acts = document.createElement("div"); acts.className = "acts";
+      const btn = (t, label, fn, dis) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.setAttribute("aria-label", label); b.disabled = !!dis; b.addEventListener("click", fn); return b; };
+      acts.append(
+        btn("↑", "Move earlier", () => { [looks[i - 1], looks[i]] = [looks[i], looks[i - 1]]; render(); }, i === 0),
+        btn("↓", "Move later", () => { [looks[i + 1], looks[i]] = [looks[i], looks[i + 1]]; render(); }, i === looks.length - 1),
+        btn("✕", `Remove ${look.product.name}`, () => {
+          if (!confirm(`Remove “${look.product.name}” from the lookbook?`)) return;
+          [look.figure, look.product.image, look.detail && look.detail.image].forEach(p => { if (p) pending.delete(p.split("/").pop()); });
+          looks.splice(i, 1); render();
+        })
+      );
+      item.append(img, f, acts); list.append(item);
+    });
+  }
+
+  /* ---------- open existing looks.js ---------- */
+  $("openFile").addEventListener("change", async e => {
+    const f = e.target.files[0]; if (!f) return; const msg = $("openMsg"); msg.className = "msg";
+    try {
+      const text = await f.text();
+      const m = text.match(/ELORA_LOOKS\s*=\s*(\[[\s\S]*\])\s*;?\s*$/m) || text.match(/(\[[\s\S]*\])/);
+      if (!m) throw new Error("Could not find the looks in that file.");
+      const data = JSON.parse(m[1]); if (!Array.isArray(data)) throw new Error("That file does not contain a list of looks.");
+      looks = data; const a = text.match(/ELORA_AUTOPLAY_MS\s*=\s*([\d.]+)/); if (a) $("fAuto").value = (Number(a[1]) / 1000).toString();
+      msg.textContent = `Loaded ${looks.length} looks.`; render();
+    } catch (err) { msg.className = "msg err"; msg.textContent = err.message; }
+  });
+
+  /* ---------- export ---------- */
+  function download(name, blob) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+  function buildLooksJs() {
+    const ms = Math.round((Number($("fAuto").value) || 0) * 1000);
+    return `/* Lookbook data — ELORA collections. Written by admin.html. */\nwindow.ELORA_AUTOPLAY_MS = ${ms};   // 0 = no automatic loop\nwindow.ELORA_LOOKS = ${JSON.stringify(looks, null, 2)};\n`;
+  }
+  window.__buildLooksJs = buildLooksJs;
+  $("dlJs").addEventListener("click", () => {
+    if (!looks.length && !confirm("The list is empty. Downloading will remove all looks from the site. Continue?")) return;
+    download("looks.js", new Blob([buildLooksJs()], { type: "text/javascript" })); $("exMsg").textContent = "Downloaded looks.js";
+  });
+  $("dlImgs").addEventListener("click", async () => {
+    const names = [...pending.keys()]; if (!names.length) { $("exMsg").textContent = "There are no new images to download."; return; }
+    for (const n of names) { download(n, pending.get(n)); await new Promise(r => setTimeout(r, 350)); }
+    $("exMsg").textContent = `Downloaded ${names.length} image files. If your browser asked, allow multiple downloads.`;
+  });
+
+  /* ---------- server mode: admin sign-in, publish, customers ---------- */
+  const TOKEN_KEY = "elora_token";
+  let serverMode = false, isAdmin = false, customers = [];
+  let token = ""; try { token = localStorage.getItem(TOKEN_KEY) || ""; } catch { /* ignore */ }
+  const saveToken = v => { token = v; try { v ? localStorage.setItem(TOKEN_KEY, v) : localStorage.removeItem(TOKEN_KEY); } catch { /* ignore */ } };
+  const authHeaders = () => ({ "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) });
+  const blobToDataUrl = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(new Error("Could not read an image.")); r.readAsDataURL(blob); });
+
+  async function whoami() {
+    isAdmin = false; if (!token) return;
+    try {
+      const r = await fetch("/api/me", { headers: authHeaders() });
+      if (r.ok) isAdmin = (await r.json()).user.role === "admin"; else saveToken("");
+    } catch { /* offline */ }
+  }
+  function syncLogin() {
+    $("publishBtn").disabled = !isAdmin; $("custSection").hidden = !isAdmin;
+    $("loginRow").hidden = !!token; $("logoutBtn").hidden = !token;
+    $("srvMsg").className = "msg";
+    $("srvMsg").textContent = isAdmin ? "Signed in as admin. You can publish and manage customers."
+      : token ? "You are signed in, but this is not an admin account. Sign out and use the admin email."
+      : "Connected to your website server. Sign in as admin to publish changes.";
+    if (isAdmin) loadCustomers();
+  }
+  async function detectServer() {
+    try {
+      const r = await fetch("/api/status", { cache: "no-store" });
+      const j = r.ok ? await r.json() : null; if (!j || !j.ok) return;
+      const d = await (await fetch("/api/looks", { cache: "no-store" })).json();
+      serverMode = true; looks = Array.isArray(d.looks) ? d.looks : []; $("fAuto").value = ((d.autoplayMs || 0) / 1000).toString();
+    } catch { return; }
+    $("serverBox").hidden = false; $("serverHow").hidden = false; $("offlineBox").hidden = true; $("offlineHow").hidden = true;
+    await whoami(); syncLogin(); render();
+  }
+  $("loginBtn").addEventListener("click", async () => {
+    const msg = $("srvMsg"); msg.className = "msg";
+    try {
+      const r = await fetch("/api/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: $("fEmail").value, password: $("fPass").value }) });
+      const j = await r.json(); if (!r.ok) throw new Error(j.error || "Could not sign in.");
+      if (j.user.role !== "admin") { await fetch("/api/logout", { method: "POST", headers: { Authorization: `Bearer ${j.token}` } }); throw new Error("That is a customer account, not the admin account."); }
+      saveToken(j.token); $("fPass").value = ""; await whoami(); syncLogin();
+    } catch (e) { msg.className = "msg err"; msg.textContent = e.message; }
+  });
+  $("fPass").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("loginBtn").click(); } });
+  $("logoutBtn").addEventListener("click", async () => {
+    try { await fetch("/api/logout", { method: "POST", headers: authHeaders() }); } catch { /* ignore */ }
+    saveToken(""); isAdmin = false; customers = []; syncLogin(); renderCustomers();
+  });
+
+  $("publishBtn").addEventListener("click", async () => {
+    const msg = $("exMsg"); msg.className = "msg"; msg.textContent = "Publishing…"; $("publishBtn").disabled = true;
+    try {
+      const images = {}; for (const [name, blob] of pending) images[name] = await blobToDataUrl(blob);
+      const r = await fetch("/api/looks", { method: "POST", headers: authHeaders(),
+        body: JSON.stringify({ looks, autoplayMs: Math.round((Number($("fAuto").value) || 0) * 1000), images }) });
+      const j = await r.json().catch(() => ({}));
+      if (r.status === 401 || r.status === 403) { await whoami(); syncLogin(); throw new Error("Please sign in as admin again, then press Publish."); }
+      if (!r.ok) throw new Error(j.error || "Could not publish.");
+      pending.clear(); msg.textContent = `Published ${j.count} looks (${j.savedImages} new images). Reload your shop to see it.`;
+    } catch (e) { msg.className = "msg err"; msg.textContent = e.message; }
+    $("publishBtn").disabled = !isAdmin;
+  });
+
+  /* ---------- customers ---------- */
+  async function loadCustomers() {
+    try {
+      const r = await fetch("/api/users", { headers: authHeaders() });
+      if (r.ok) { customers = (await r.json()).users; renderCustomers(); }
+    } catch { /* ignore */ }
+  }
+  function renderCustomers() {
+    const q = $("custSearch").value.trim().toLowerCase(), list = $("custList");
+    $("custCount").textContent = customers.length; list.innerHTML = "";
+    const rows = customers.filter(c => [c.name, c.phone, c.place, c.email].join(" ").toLowerCase().includes(q));
+    if (!rows.length) { const p = document.createElement("p"); p.className = "hint"; p.textContent = customers.length ? "No customers match your search." : "No customers have signed up yet."; list.append(p); return; }
+    rows.forEach(c => {
+      const row = document.createElement("div"); row.className = "cust";
+      const cell = (t, sub) => { const sp = document.createElement("span"); sp.textContent = t; if (sub) { const sm = document.createElement("small"); sm.textContent = sub; sp.append(sm); } return sp; };
+      const date = c.createdAt ? new Date(c.createdAt).toLocaleDateString() : "";
+      const del = document.createElement("button"); del.type = "button"; del.className = "btn light"; del.textContent = "Remove"; del.style.padding = "8px 12px";
+      del.addEventListener("click", async () => {
+        if (!confirm(`Remove ${c.name} (${c.email}) from the customer list? They will be signed out and can register again.`)) return;
+        const r = await fetch(`/api/users/${c.id}`, { method: "DELETE", headers: authHeaders() });
+        $("custMsg").className = r.ok ? "msg" : "msg err"; $("custMsg").textContent = r.ok ? `Removed ${c.name}.` : "Could not remove that customer.";
+        if (r.ok) loadCustomers();
+      });
+      row.append(cell(c.name, `Joined ${date}`), cell(c.phone), cell(c.place), cell(c.email), del); list.append(row);
+    });
+  }
+  $("custSearch").addEventListener("input", renderCustomers);
+  $("custCsv").addEventListener("click", () => {
+    const safe = v => { let t = String(v ?? ""); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return `"${t.replace(/"/g, '""')}"`; };   // stops spreadsheet formulas
+    const lines = [["Name", "Phone", "Place", "Email", "Joined"].map(safe).join(",")]
+      .concat(customers.map(c => [c.name, c.phone, c.place, c.email, c.createdAt || ""].map(safe).join(",")));
+    download("elora-customers.csv", new Blob(["\ufeff" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" }));
+  });
+
+  render();
+  detectServer();
+})();
+</script>
+</body>
+</html>

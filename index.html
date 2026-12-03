@@ -1,0 +1,463 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f6f0e8" />
+  <meta name="description" content="ELORA ART & THREAD — handcrafted embroidery and hand-painted wearable art." />
+  <title>ELORA ART & THREAD — Wear Your Story</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="lookbook.css" />
+  <link rel="stylesheet" href="process.css" />
+  <link rel="stylesheet" href="account.css" />
+  <link rel="stylesheet" href="dragbag.css" />
+
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+  <script defer src="script.js"></script>
+  <script defer src="looks.js"></script>
+  <script defer src="lookbook.js"></script>
+  <script defer src="process.js"></script>
+  <script defer src="account.js"></script>
+  <script defer src="dragbag.js"></script>
+</head>
+
+<body>
+  <div class="loader" id="loader">
+    <span class="loader-mark">E</span>
+    <p>ART IN EVERY THREAD</p>
+  </div>
+
+  <header class="navbar">
+    <a href="#home" class="brand">ELORA<span>ART & THREAD</span></a>
+    <nav>
+      <a href="#story">Our story</a>
+      <a href="#collections">Collections</a>
+      <a href="#custom">Custom art</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="signin-btn" id="signinBtn" type="button" aria-haspopup="dialog">Sign in</button>
+      <button class="cart-button" id="cartToggle" aria-label="Open shopping cart">
+        BAG <span id="cartCount">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+  <section class="process" id="process" aria-labelledby="processTitle">
+      <div class="process-head">
+        <p class="eyebrow reveal">FROM THREAD TO YOUR DOOR</p>
+        <h2 class="reveal" id="processTitle">How your piece <em>is made.</em></h2>
+        <p class="process-intro reveal">Scroll to watch each step. The picture moves only while you scroll.</p>
+      </div>
+
+      <div class="process-track" data-process-track>
+        <div class="process-stage" data-process>
+          <ol class="proc-steps" aria-label="Steps">
+            <li class="proc-step" data-step="0">
+              <button type="button" class="proc-step-btn" aria-label="Show step 1: Stitching"><span class="proc-num">01</span><span class="proc-title">Stitching</span></button>
+              <p class="proc-text">Needle and thread draw each flower, leaf and line, one stitch at a time.</p>
+            </li>
+            <li class="proc-step" data-step="1">
+              <button type="button" class="proc-step-btn" aria-label="Show step 2: Printing"><span class="proc-num">02</span><span class="proc-title">Printing</span></button>
+              <p class="proc-text">The artwork is pressed through a screen onto the T-shirt, ink first, then the design.</p>
+            </li>
+            <li class="proc-step" data-step="2">
+              <button type="button" class="proc-step-btn" aria-label="Show step 3: Packing"><span class="proc-num">03</span><span class="proc-title">Packing</span></button>
+              <p class="proc-text">Each piece is folded, wrapped in tissue, given a small note and sealed in its box.</p>
+            </li>
+            <li class="proc-step" data-step="3">
+              <button type="button" class="proc-step-btn" aria-label="Show step 4: Delivery"><span class="proc-num">04</span><span class="proc-title">Delivery</span></button>
+              <p class="proc-text">Then it rides to your door, ready to wear.</p>
+            </li>
+          </ol>
+
+          <div class="proc-visual">
+            <!-- 1 · stitching -->
+            <figure class="proc-scene" data-scene="0">
+              <svg viewBox="0 0 600 440" role="img" aria-label="Illustration: a hand stitches a flower with needle and thread inside an embroidery hoop.">
+                <ellipse cx="300" cy="412" rx="170" ry="13" fill="rgba(60,45,25,.12)"/>
+                <circle cx="300" cy="226" r="158" fill="#b98a5a"/>
+                <circle cx="300" cy="226" r="146" fill="#f3ece0"/>
+                <circle cx="300" cy="226" r="146" fill="none" stroke="#8a6a45" stroke-width="3"/>
+                <rect x="287" y="58" width="26" height="20" rx="3" fill="#8f9096"/>
+                <path id="s1-stem" d="M300 342 C 295 304, 306 262, 300 214" fill="none" stroke="#3d6b55" stroke-width="5" stroke-linecap="round"/>
+                <path id="s1-leafL" d="M298 296 C 270 300, 246 286, 238 262 C 266 260, 290 272, 298 296 Z" fill="#6f9a82" fill-opacity="0" stroke="#3d6b55" stroke-width="3" stroke-linejoin="round"/>
+                <path id="s1-leafR" d="M301 274 C 328 276, 352 262, 362 238 C 334 238, 308 250, 301 274 Z" fill="#6f9a82" fill-opacity="0" stroke="#3d6b55" stroke-width="3" stroke-linejoin="round"/>
+                <g id="s1-petals">
+                  <ellipse class="petal" cx="300" cy="158" rx="17" ry="30" transform="rotate(0 300 190)"/>
+                  <ellipse class="petal" cx="300" cy="158" rx="17" ry="30" transform="rotate(72 300 190)"/>
+                  <ellipse class="petal" cx="300" cy="158" rx="17" ry="30" transform="rotate(144 300 190)"/>
+                  <ellipse class="petal" cx="300" cy="158" rx="17" ry="30" transform="rotate(216 300 190)"/>
+                  <ellipse class="petal" cx="300" cy="158" rx="17" ry="30" transform="rotate(288 300 190)"/>
+                </g>
+                <circle id="s1-center" cx="300" cy="190" r="14" fill="#e0b34a" stroke="#b98a2c" stroke-width="2"/>
+                <g transform="translate(508 70)"><rect x="-14" y="-18" width="28" height="36" rx="4" fill="#d99a94"/><rect x="-21" y="-23" width="42" height="7" rx="3" fill="#b9bbc0"/><rect x="-21" y="16" width="42" height="7" rx="3" fill="#b9bbc0"/></g>
+                <path id="s1-thread" d="M0 0" fill="none" stroke="#3d6b55" stroke-width="2.4" stroke-linecap="round"/>
+                <g id="s1-needle">
+                  <g transform="rotate(-48)">
+                    <rect x="170" y="-26" width="80" height="52" rx="10" fill="#244b3d"/>
+                    <rect x="80" y="-21" width="104" height="42" rx="21" fill="#e6c3b3"/>
+                    <line x1="0" y1="0" x2="84" y2="0" stroke="#cfd3d9" stroke-width="3.4" stroke-linecap="round"/>
+                    <ellipse cx="78" cy="0" rx="4.2" ry="1.4" fill="#8c8f96"/>
+                    <rect x="38" y="-15" width="48" height="13" rx="6.5" fill="#dcb4a2" transform="rotate(12 38 -15)"/>
+                    <rect x="40" y="2" width="48" height="13" rx="6.5" fill="#e6c3b3" transform="rotate(-12 40 15)"/>
+                  </g>
+                </g>
+              </svg>
+            </figure>
+
+            <!-- 2 · printing -->
+            <figure class="proc-scene" data-scene="1">
+              <svg viewBox="0 0 600 440" role="img" aria-label="Illustration: a screen and squeegee print a sun and mountains design onto a T-shirt.">
+                <ellipse cx="300" cy="412" rx="220" ry="13" fill="rgba(60,45,25,.12)"/>
+                <rect x="60" y="384" width="480" height="22" rx="4" fill="#d9cdb9"/>
+                <path d="M236 118 Q300 152 364 118 L438 146 L506 214 L460 256 L414 226 L414 380 L186 380 L186 226 L140 256 L94 214 L162 146 Z" fill="#fbf8f3" stroke="#28251f" stroke-width="2.2" stroke-linejoin="round"/>
+                <path d="M244 124 Q300 160 356 124" fill="none" stroke="#e9dfd2" stroke-width="10"/>
+                <path d="M236 118 Q300 152 364 118" fill="none" stroke="#28251f" stroke-width="2.2"/>
+                <clipPath id="s2-clip"><rect id="s2-clipRect" x="226" y="188" width="0" height="136"/></clipPath>
+                <g clip-path="url(#s2-clip)">
+                  <circle cx="300" cy="236" r="27" fill="#dcb7ac"/>
+                  <polygon points="228,302 270,248 296,280 324,238 372,302" fill="#244b3d"/>
+                  <text x="300" y="320" font-family="DM Sans, sans-serif" font-size="13" letter-spacing="5" text-anchor="middle" fill="#28251f">ELORA</text>
+                </g>
+                <g id="s2-screen">
+                  <rect x="205" y="172" width="190" height="156" rx="4" fill="rgba(255,255,255,.35)" stroke="#8b6f4e" stroke-width="10"/>
+                  <g stroke="rgba(40,37,31,.14)" stroke-width="1">
+                    <path d="M215 190H385M215 208H385M215 226H385M215 244H385M215 262H385M215 280H385M215 298H385M215 316H385"/>
+                    <path d="M222 182V318M240 182V318M258 182V318M276 182V318M294 182V318M312 182V318M330 182V318M348 182V318M366 182V318M384 182V318"/>
+                  </g>
+                </g>
+                <g id="s2-squeegee">
+                  <rect x="-10" y="-34" width="20" height="30" rx="6" fill="#244b3d"/>
+                  <rect x="-4" y="-6" width="8" height="140" rx="2" fill="#6b6f76"/>
+                  <rect x="4" y="2" width="9" height="124" rx="4" fill="#dcb7ac"/>
+                </g>
+              </svg>
+            </figure>
+
+            <!-- 3 · packing -->
+            <figure class="proc-scene" data-scene="2">
+              <svg viewBox="0 0 600 440" role="img" aria-label="Illustration: a folded T-shirt, tissue and a note are packed into a box, which is then closed and taped.">
+                <ellipse cx="300" cy="408" rx="190" ry="13" fill="rgba(60,45,25,.12)"/>
+                <g id="s3-flapL" transform="translate(170 250) rotate(-118)"><rect x="0" y="-24" width="130" height="24" rx="3" fill="#caa57a" stroke="#28251f" stroke-width="2"/></g>
+                <g id="s3-flapR" transform="translate(430 250) scale(-1 1) rotate(-118)"><rect x="0" y="-24" width="130" height="24" rx="3" fill="#caa57a" stroke="#28251f" stroke-width="2"/></g>
+                <rect x="170" y="226" width="260" height="30" fill="#a9825a"/>
+                <g id="s3-items">
+                  <path id="s3-tissue" d="M190 254 q20 -32 45 -8 q25 -36 50 -4 q25 -30 50 -2 q25 -32 55 4 L410 254 Z" fill="#f0d4d0" stroke="#c99a8e" stroke-width="2"/>
+                  <g id="s3-tee">
+                    <rect x="216" y="0" width="168" height="76" rx="9" fill="#fbf8f3" stroke="#28251f" stroke-width="2.2"/>
+                    <path d="M276 0 Q300 18 324 0" fill="none" stroke="#28251f" stroke-width="2"/>
+                    <path d="M232 20 H268 M332 20 H368" stroke="#e1d7c8" stroke-width="3" stroke-linecap="round"/>
+                  </g>
+                  <g id="s3-card">
+                    <rect x="268" y="0" width="64" height="44" rx="3" fill="#fff" stroke="#28251f" stroke-width="2"/>
+                    <text x="300" y="21" font-family="DM Sans, sans-serif" font-size="9" letter-spacing="2" text-anchor="middle" fill="#28251f">ELORA</text>
+                    <path d="M300 36 c-9 -6 -10 -13 -4 -14 c2 0 4 2 4 3 c0 -1 2 -3 4 -3 c6 1 5 8 -4 14z" fill="#d99a94"/>
+                  </g>
+                </g>
+                <rect x="170" y="250" width="260" height="142" fill="#d9b88f" stroke="#28251f" stroke-width="2.2"/>
+                <clipPath id="s3-tapeClip"><rect id="s3-tapeRect" x="284" y="222" width="32" height="0"/></clipPath>
+                <rect x="288" y="222" width="24" height="76" fill="#efe3cf" stroke="#c9b690" stroke-width="1.5" clip-path="url(#s3-tapeClip)"/>
+                <g id="s3-sticker" transform="translate(372 336)"><circle r="27" fill="#244b3d"/><path d="M-11 1 L-3 9 L12 -8" fill="none" stroke="#f6f0e8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>
+              </svg>
+            </figure>
+
+            <!-- 4 · delivery -->
+            <figure class="proc-scene" data-scene="3">
+              <svg viewBox="0 0 600 440" role="img" aria-label="Illustration: a delivery van drives past houses and leaves a parcel at a front door.">
+                <circle cx="520" cy="84" r="30" fill="#f2d9a5"/>
+                <g id="s4-houses">
+                  <g transform="translate(30 210)"><rect width="120" height="120" fill="#fbf8f3" stroke="#28251f" stroke-width="2.2"/><polygon points="-10,0 60,-56 130,0" fill="#dcb7ac" stroke="#28251f" stroke-width="2.2" stroke-linejoin="round"/><rect x="46" y="58" width="28" height="62" fill="#244b3d"/><rect x="12" y="30" width="24" height="24" fill="#cfe3dc" stroke="#28251f" stroke-width="1.8"/><rect x="84" y="30" width="24" height="24" fill="#cfe3dc" stroke="#28251f" stroke-width="1.8"/></g>
+                  <g transform="translate(220 230)"><rect width="110" height="100" fill="#f1e6d6" stroke="#28251f" stroke-width="2.2"/><polygon points="-10,0 55,-48 120,0" fill="#244b3d" stroke="#28251f" stroke-width="2.2" stroke-linejoin="round"/><rect x="40" y="46" width="26" height="54" fill="#b98a5a"/><rect x="10" y="26" width="22" height="22" fill="#cfe3dc" stroke="#28251f" stroke-width="1.8"/><rect x="78" y="26" width="22" height="22" fill="#cfe3dc" stroke="#28251f" stroke-width="1.8"/></g>
+                  <g transform="translate(410 214)"><rect width="124" height="116" fill="#fbf8f3" stroke="#28251f" stroke-width="2.2"/><polygon points="-10,0 62,-58 134,0" fill="#dcb7ac" stroke="#28251f" stroke-width="2.2" stroke-linejoin="round"/><rect x="48" y="54" width="28" height="62" fill="#244b3d"/><rect x="12" y="28" width="24" height="24" fill="#cfe3dc" stroke="#28251f" stroke-width="1.8"/><rect x="88" y="28" width="24" height="24" fill="#cfe3dc" stroke="#28251f" stroke-width="1.8"/></g>
+                  <g transform="translate(600 226)"><rect width="116" height="104" fill="#f1e6d6" stroke="#28251f" stroke-width="2.2"/><polygon points="-10,0 58,-50 126,0" fill="#244b3d" stroke="#28251f" stroke-width="2.2" stroke-linejoin="round"/><rect x="44" y="48" width="26" height="56" fill="#b98a5a"/><rect x="10" y="26" width="22" height="22" fill="#cfe3dc" stroke="#28251f" stroke-width="1.8"/><rect x="82" y="26" width="22" height="22" fill="#cfe3dc" stroke="#28251f" stroke-width="1.8"/></g>
+                  <g transform="translate(780 212)"><rect width="124" height="118" fill="#fbf8f3" stroke="#28251f" stroke-width="2.2"/><polygon points="-10,0 62,-58 134,0" fill="#dcb7ac" stroke="#28251f" stroke-width="2.2" stroke-linejoin="round"/><rect id="s4-door" x="48" y="56" width="28" height="62" fill="#244b3d"/><rect x="12" y="30" width="24" height="24" fill="#cfe3dc" stroke="#28251f" stroke-width="1.8"/><rect x="88" y="30" width="24" height="24" fill="#cfe3dc" stroke="#28251f" stroke-width="1.8"/></g>
+                </g>
+                <rect x="0" y="330" width="600" height="110" fill="#d9cdb9"/>
+                <rect x="0" y="352" width="600" height="50" fill="#8b857c"/>
+                <line id="s4-lane" x1="0" y1="377" x2="600" y2="377" stroke="#f6f0e8" stroke-width="4" stroke-dasharray="28 22"/>
+                <g id="s4-parcel" transform="translate(0 0)">
+                  <rect x="0" y="0" width="34" height="28" fill="#d9b88f" stroke="#28251f" stroke-width="2"/><rect x="13" y="0" width="8" height="28" fill="#efe3cf"/>
+                </g>
+                <g id="s4-van">
+                  <rect x="0" y="-64" width="150" height="64" rx="8" fill="#244b3d" stroke="#28251f" stroke-width="2"/>
+                  <path d="M150 -52 h26 l26 24 v28 h-52 z" fill="#244b3d" stroke="#28251f" stroke-width="2" stroke-linejoin="round"/>
+                  <path d="M158 -46 h15 l16 16 h-31 z" fill="#cfe3dc"/>
+                  <text x="75" y="-26" font-family="DM Sans, sans-serif" font-size="17" letter-spacing="4" text-anchor="middle" fill="#f6f0e8">ELORA</text>
+                  <g id="s4-w1" transform="translate(40 6)"><circle r="16" fill="#28251f"/><circle r="6.5" fill="#d9cdb9"/><line x1="-13" y1="0" x2="13" y2="0" stroke="#d9cdb9" stroke-width="2"/></g>
+                  <g id="s4-w2" transform="translate(150 6)"><circle r="16" fill="#28251f"/><circle r="6.5" fill="#d9cdb9"/><line x1="-13" y1="0" x2="13" y2="0" stroke="#d9cdb9" stroke-width="2"/></g>
+                </g>
+                <g id="s4-done" transform="translate(300 70)"><rect x="-66" y="-22" width="132" height="44" rx="22" fill="#244b3d"/><text x="-6" y="5" font-family="DM Sans, sans-serif" font-size="13" letter-spacing="2" text-anchor="middle" fill="#f6f0e8">DELIVERED</text><path d="M40 0 l6 6 l12 -13" fill="none" stroke="#f6f0e8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>
+              </svg>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="intro section-pad" id="story">
+      <p class="eyebrow reveal">NOT JUST SOMETHING YOU WEAR</p>
+      <h2 class="intro-heading reveal">
+        Art that lives<br /> <em>beyond the canvas.</em>
+      </h2>
+      <p class="intro-text reveal">
+        At ELORA, we bring creativity to the everyday.
+        Through traditional embroidery and hand-painted designs,
+        we transform clothing into something personal, meaningful
+        and beautifully individual.
+      </p>
+      <svg class="thread-drawing" viewBox="0 0 500 90" aria-hidden="true">
+        <path d="M5,45 C80,0 100,90 180,45 S280,0 300,45 S400,90 495,30" />
+      </svg>
+    </section>
+
+    <section class="craft-section">
+      <div class="craft-image">
+        <img
+          src="https://images.unsplash.com/photo-1452860606245-08befc0ff44b?auto=format&fit=crop&w=1200&q=85"
+          alt="Creative handmade artwork and tools"
+          loading="lazy"
+        />
+      </div>
+      <div class="craft-copy">
+        <p class="eyebrow reveal">01 / THE HANDMADE TOUCH</p>
+        <h2 class="reveal">Every stitch.<br /><em>A little magic.</em></h2>
+        <p class="reveal">
+          Inspired by the beauty of traditional craftsmanship,
+          our embroidered creations celebrate patience, detail
+          and the art of making something with your hands.
+        </p>
+        <a href="#collections" class="text-link reveal">
+          EXPLORE EMBROIDERY ↗
+        </a>
+      </div>
+    </section>
+
+    <section class="paint-section">
+      <div class="paint-copy">
+        <p class="eyebrow reveal">02 / COLOUR OUTSIDE THE LINES</p>
+        <h2 class="reveal">Wearable art.<br /><em>Unmistakably you.</em></h2>
+        <p class="reveal">
+          From expressive illustrations to personal designs,
+          our painted pieces turn a favourite garment into
+          your own little work of art.
+        </p>
+        <a href="#collections" class="text-link reveal">
+          DISCOVER PAINTED PIECES ↗
+        </a>
+      </div>
+      <div class="paint-image">
+        <img
+          src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=1100&q=85"
+          alt="Plain cotton T-shirt ready for creative styling"
+          loading="lazy"
+        />
+      </div>
+    </section>
+
+    <section class="manifesto">
+      <span class="manifesto-star">✳</span>
+      <p class="eyebrow">OUR LITTLE PHILOSOPHY</p>
+      <h2>Made slowly.<br />Worn <em>forever.</em></h2>
+      <p>Because the things that mean the most should never feel ordinary.</p>
+    </section>
+
+   
+
+    <section class="collections section-pad" id="collections">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow reveal">A WORLD OF OUR OWN</p>
+          <h2 class="reveal">The collections<span>.</span></h2>
+        </div>
+        <p class="section-note reveal">Find the piece that feels like you.</p>
+      </div>
+
+      <p class="collections-intro reveal">
+        Floral and line-drawn embroidery on everyday shirts and tees, from a
+        single quiet bouquet to a scatter of small motifs. Scroll to step through
+        the looks, or use the arrows.
+      </p>
+
+      <div class="lookbook-track" data-lookbook-track>
+        <div class="lookbook" data-lookbook role="region" aria-roledescription="carousel" aria-label="Collection lookbook">
+          <aside class="lb-products" data-products aria-label="Pieces in this look"></aside>
+
+          <div class="lb-stage" data-stage>
+            <div class="lb-figures" data-figures></div>
+
+            <div class="lb-meta">
+              <p class="lb-label">The Elora edit</p>
+              <p class="lb-season">Wear your story</p>
+              <p class="lb-blurb">Prints, embroidery and small details, each piece with a story of its own.</p>
+            </div>
+
+            <div class="lb-captions" data-captions></div>
+
+            <div class="lb-controls">
+              <button type="button" class="lb-icon-btn lb-nav" data-dir="-1" aria-label="Previous look"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6"/></svg></button>
+              <button type="button" class="lb-icon-btn lb-nav" data-dir="1" aria-label="Next look"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></button>
+              <span class="lb-progress" aria-hidden="true"><span data-progress></span></span>
+            </div>
+
+            <p class="lb-live" data-live aria-live="polite"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="product-grid" id="productGrid"></div>
+    </section>
+
+    <section class="custom-section" id="custom">
+      <div class="custom-visual">
+        <img
+          src="https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=1100&q=85"
+          alt="Creative planning and sketching"
+          loading="lazy"
+        />
+        <div class="custom-visual-label">YOUR IDEA<br />OUR CRAFT</div>
+      </div>
+
+      <div class="custom-content">
+        <p class="eyebrow reveal">SOMETHING ONLY YOU CAN IMAGINE</p>
+        <h2 class="reveal">Dream it.<br /><em>We'll create it.</em></h2>
+        <p class="reveal">
+          Have a design in mind? Tell us what you imagine.
+          Let's turn your idea into a piece made just for you.
+        </p>
+
+        <form id="customForm" class="custom-form">
+          <label>
+            Your name
+            <input name="name" placeholder="What should we call you?" required />
+          </label>
+          <label>
+            Email or WhatsApp number
+            <input name="contact" placeholder="How can we reach you?" required />
+          </label>
+          <label>
+            What would you like?
+            <select name="type" required>
+              <option value="">Choose your creation</option>
+              <option>Embroidered blouse or garment</option>
+              <option>Hand-painted T-shirt</option>
+              <option>Custom illustration</option>
+              <option>Something completely unique</option>
+            </select>
+          </label>
+          <label>
+            Tell us about your idea
+            <textarea name="idea" rows="4" placeholder="Colours, design, size and any special details..." required></textarea>
+          </label>
+          <button type="submit" class="button button-dark">
+            SEND YOUR IDEA <span>↗</span>
+          </button>
+          <p class="form-note">This opens WhatsApp with your enquiry. No message is sent until you confirm it.</p>
+        </form>
+      </div>
+    </section>
+
+    <section class="closing">
+      <p class="eyebrow">A LITTLE PIECE OF YOU, IN EVERY PIECE</p>
+      <h2>Let your style<br /><em>tell a story.</em></h2>
+      <a href="#collections" class="button button-light">FIND YOUR PIECE ↗</a>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <a href="#home" class="brand">ELORA<span>ART & THREAD</span></a>
+    <p>Stitched with love. Painted with passion.</p>
+    <div class="footer-links">
+      <a id="instagramLink" href="https://www.instagram.com/elor_artgallery/" target="_blank" rel="noopener">Instagram ↗</a>
+      <a href="#custom">Custom orders</a>
+      <a href="#collections">Shop</a>
+    </div>
+    <small>© <span id="year"></span> ELORA ART & THREAD. Made with care.</small>
+  </footer>
+
+  <button class="account-fab" id="accountFab" type="button" aria-haspopup="dialog">Sign in</button>
+  <button class="bag-fab" id="bagFab" type="button" aria-label="Open shopping cart">BAG <span id="cartCountFab">0</span></button>
+
+  <aside class="cart-panel" id="cartPanel" aria-label="Shopping cart" aria-hidden="true">
+    <div class="cart-header">
+      <h2>Your bag <span id="cartHeadingCount">(0)</span></h2>
+      <button id="cartClose" aria-label="Close shopping cart">✕</button>
+    </div>
+    <div id="cartItems" class="cart-items"></div>
+    <div class="cart-footer">
+      <p>Total <strong id="cartTotal">₹0</strong></p>
+      <button id="checkoutButton" class="button button-dark">ENQUIRE TO ORDER ↗</button>
+      <small>Demo cart. Connect a real payment provider before accepting online payments.</small>
+    </div>
+  </aside>
+  <div class="cart-backdrop" id="cartBackdrop"></div>
+
+  <dialog class="auth-dialog" id="authDialog" aria-labelledby="authTitle">
+    <button class="auth-close" type="button" data-close aria-label="Close">✕</button>
+    <div class="auth-body">
+      <p class="eyebrow">ELORA ART &amp; THREAD</p>
+      <h2 id="authTitle">Welcome back</h2>
+
+      <div class="auth-tabs" id="authTabs" role="tablist">
+        <button type="button" role="tab" data-tab="signin" aria-selected="true">Sign in</button>
+        <button type="button" role="tab" data-tab="signup" aria-selected="false">Create account</button>
+      </div>
+
+      <p class="auth-unavailable" id="authUnavailable" hidden>Sign-in needs the ELORA server to be running. Start it with <strong>node server.js</strong> and open the site from that address.</p>
+
+      <form class="auth-form" id="signinForm" data-view="signin" novalidate>
+        <label>Email<input type="text" name="email" autocomplete="username" inputmode="email" placeholder="you@example.com" required></label>
+        <label>Password
+          <span class="auth-pass"><input type="password" name="password" autocomplete="current-password" required><button type="button" data-toggle-pass aria-pressed="false">Show</button></span>
+        </label>
+        <p class="auth-error" role="alert"></p>
+        <button class="button button-dark auth-submit" type="submit">SIGN IN</button>
+        <p class="auth-note">Shop admin? Use your admin email and password here too.</p>
+      </form>
+
+      <form class="auth-form" id="signupForm" data-view="signup" hidden novalidate>
+        <label>Full name<input type="text" name="name" autocomplete="name" required></label>
+        <div class="auth-two">
+          <label>Phone number<input type="tel" name="phone" autocomplete="tel" inputmode="tel" placeholder="+91 98765 43210" required></label>
+          <label>Place<input type="text" name="place" autocomplete="address-level2" placeholder="Town or city" required></label>
+        </div>
+        <label>Email<input type="email" name="email" autocomplete="email" placeholder="you@example.com" required></label>
+        <label>Password (8 or more characters)
+          <span class="auth-pass"><input type="password" name="password" autocomplete="new-password" minlength="8" required><button type="button" data-toggle-pass aria-pressed="false">Show</button></span>
+        </label>
+        <p class="auth-error" role="alert"></p>
+        <button class="button button-dark auth-submit" type="submit">CREATE ACCOUNT</button>
+        <p class="auth-note">We use these details only to handle your orders and enquiries.</p>
+      </form>
+
+      <div id="accountView" data-view="account" hidden>
+        <p class="auth-who" id="authWho"></p>
+        <form class="auth-form" id="detailsForm" novalidate>
+          <div id="detailsFields" class="auth-form">
+            <label>Full name<input type="text" name="name" autocomplete="name"></label>
+            <div class="auth-two">
+              <label>Phone number<input type="tel" name="phone" autocomplete="tel" inputmode="tel"></label>
+              <label>Place<input type="text" name="place" autocomplete="address-level2"></label>
+            </div>
+            <label>Email<input type="email" name="email" readonly></label>
+            <button class="button button-dark auth-submit" type="submit">SAVE MY DETAILS</button>
+          </div>
+          <p class="auth-error" role="alert"></p>
+        </form>
+        <div class="auth-actions">
+          <a class="button button-dark" id="adminLink" href="admin.html" hidden>OPEN ADMIN PANEL ↗</a>
+          <button class="button button-light" id="signOutBtn" type="button" style="border:1px solid var(--line)">SIGN OUT</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
