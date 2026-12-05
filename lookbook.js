@@ -6,12 +6,25 @@
    a horizontal swipe and clicking a figure all just scroll to a step,
    so the scroll position is the single source of truth.
    ========================================================== */
-(() => {
+(async () => {
   "use strict";
 
-  /* Looks come from looks.js (window.ELORA_LOOKS). Add or edit them with admin.html.
-     Each look: figure (transparent cut-out), product {id,name,price,image}, detail {image,alt,label,text}. */
-  const LOOKS = Array.isArray(window.ELORA_LOOKS) ? window.ELORA_LOOKS : [];
+  async function loadLooks() {
+    const fallback = Array.isArray(window.ELORA_LOOKS) ? window.ELORA_LOOKS : [];
+    if (window.location.protocol === "file:") return fallback;
+
+    try {
+      const response = await fetch("/api/catalog", { signal: AbortSignal.timeout(2000) });
+      if (response.ok) {
+        const { looks } = await response.json();
+        if (Array.isArray(looks) && looks.length) return looks;
+      }
+    } catch {
+      return fallback;
+    }
+    return fallback;
+  }
+
   const AUTOPLAY_MS = typeof window.ELORA_AUTOPLAY_MS === "number" ? window.ELORA_AUTOPLAY_MS : 3600;   // 0 = off
   const IDLE_MS = 6000;   // after you scroll, click or swipe, the loop waits this long before moving again
 
@@ -28,6 +41,7 @@
   const track = document.querySelector("[data-lookbook-track]");
   const root = track && track.querySelector("[data-lookbook]");
   if (!track || !root) return;
+  const LOOKS = await loadLooks();
   if (!LOOKS.length) { console.warn("Lookbook: no looks found — is looks.js loaded before lookbook.js?"); return; }
   const stage = root.querySelector("[data-stage]");
   const figuresEl = root.querySelector("[data-figures]");
