@@ -74,14 +74,19 @@
   const PLUS = "M12 5v14M5 12h14";
   const money = v => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(v);
 
+  function loadPhoto(image, source, fallback) {
+    if (source) image.addEventListener("error", () => { image.src = fallback; }, { once: true });
+    image.src = source || fallback;
+  }
+
   /* ---- build ---- */
   const figures = LOOKS.map((look, i) => {
     const b = el("button", "lb-figure");
     b.type = "button";
     b.setAttribute("aria-label", `Look ${pad(i + 1)}: ${look.product.name}`);
     const img = new Image();
-    img.src = look.figure; img.alt = look.alt; img.width = look.w; img.height = look.h; img.decoding = "async"; img.draggable = false;
-    img.addEventListener("error", () => console.warn(`Lookbook: image not found → ${look.figure}`));
+    img.alt = look.alt; img.width = look.w; img.height = look.h; img.decoding = "async"; img.draggable = false;
+    loadPhoto(img, look.figureSource, look.figure);
     b.append(img); figuresEl.append(b); return b;
   });
 
@@ -95,7 +100,8 @@
       const on = !liked.has(look.product.id); on ? liked.add(look.product.id) : liked.delete(look.product.id);
       heart.setAttribute("aria-pressed", String(on));
     });
-    const imgWrap = el("div", "lb-card-img"); const pi = new Image(); pi.src = look.product.image; pi.alt = ""; pi.loading = "lazy"; imgWrap.append(pi);
+    const imgWrap = el("div", "lb-card-img"); const pi = new Image(); pi.alt = ""; pi.loading = "lazy"; imgWrap.append(pi);
+    loadPhoto(pi, look.figureSource, look.product.image);
     const info = el("div", "lb-card-info"); const txt = el("div");
     txt.append(el("p", "lb-card-name", look.product.name), el("p", "lb-card-price", money(look.product.price)));
     const add = el("button", "lb-icon-btn"); add.type = "button"; add.setAttribute("aria-label", `Add ${look.product.name} to bag`); add.append(svg(PLUS));
@@ -107,7 +113,8 @@
     });
     info.append(txt, add); card.append(heart, imgWrap, info);
     // detail card
-    const dcard = el("div", "lb-card"); const dWrap = el("div", "lb-card-img"); const di = new Image(); di.src = look.detail.image; di.alt = look.detail.alt; di.loading = "lazy"; dWrap.append(di);
+    const dcard = el("div", "lb-card"); const dWrap = el("div", "lb-card-img"); const di = new Image(); di.alt = look.detail.alt; di.loading = "lazy"; dWrap.append(di);
+    loadPhoto(di, look.detail.imageSource, look.detail.image);
     const dInfo = el("div", "lb-card-info"); const dTxt = el("div"); dTxt.append(el("p", "lb-card-name", look.detail.label), el("p", "lb-card-text", look.detail.text)); dInfo.append(dTxt);
     dcard.append(dWrap, dInfo);
     pair.append(card, dcard); productsEl.append(pair); return pair;
