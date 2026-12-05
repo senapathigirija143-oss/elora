@@ -1,0 +1,3 @@
+[build]
+  command = "node scripts/stage-site.mjs"
+  publish = "dist"

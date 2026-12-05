@@ -6,12 +6,25 @@
    a horizontal swipe and clicking a figure all just scroll to a step,
    so the scroll position is the single source of truth.
    ========================================================== */
-(() => {
+(async () => {
   "use strict";
 
-  /* Looks come from looks.js (window.ELORA_LOOKS). Add or edit them with admin.html.
-     Each look: figure (transparent cut-out), product {id,name,price,image}, detail {image,alt,label,text}. */
-  const LOOKS = Array.isArray(window.ELORA_LOOKS) ? window.ELORA_LOOKS : [];
+  async function loadLooks() {
+    const fallback = Array.isArray(window.ELORA_LOOKS) ? window.ELORA_LOOKS : [];
+    if (window.location.protocol === "file:") return fallback;
+
+    try {
+      const response = await fetch("/api/catalog", { signal: AbortSignal.timeout(2000) });
+      if (response.ok) {
+        const { looks } = await response.json();
+        if (Array.isArray(looks) && looks.length) return looks;
+      }
+    } catch {
+      return fallback;
+    }
+    return fallback;
+  }
+
   const AUTOPLAY_MS = typeof window.ELORA_AUTOPLAY_MS === "number" ? window.ELORA_AUTOPLAY_MS : 3600;   // 0 = off
   const IDLE_MS = 6000;   // after you scroll, click or swipe, the loop waits this long before moving again
 
@@ -28,6 +41,7 @@
   const track = document.querySelector("[data-lookbook-track]");
   const root = track && track.querySelector("[data-lookbook]");
   if (!track || !root) return;
+  const LOOKS = await loadLooks();
   if (!LOOKS.length) { console.warn("Lookbook: no looks found — is looks.js loaded before lookbook.js?"); return; }
   const stage = root.querySelector("[data-stage]");
   const figuresEl = root.querySelector("[data-figures]");
@@ -60,14 +74,19 @@
   const PLUS = "M12 5v14M5 12h14";
   const money = v => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(v);
 
+  function loadPhoto(image, source, fallback) {
+    if (source) image.addEventListener("error", () => { image.src = fallback; }, { once: true });
+    image.src = source || fallback;
+  }
+
   /* ---- build ---- */
   const figures = LOOKS.map((look, i) => {
     const b = el("button", "lb-figure");
     b.type = "button";
     b.setAttribute("aria-label", `Look ${pad(i + 1)}: ${look.product.name}`);
     const img = new Image();
-    img.src = look.figure; img.alt = look.alt; img.width = look.w; img.height = look.h; img.decoding = "async"; img.draggable = false;
-    img.addEventListener("error", () => console.warn(`Lookbook: image not found → ${look.figure}`));
+    img.alt = look.alt; img.width = look.w; img.height = look.h; img.decoding = "async"; img.draggable = false;
+    loadPhoto(img, look.figureSource, look.figure);
     b.append(img); figuresEl.append(b); return b;
   });
 
@@ -81,7 +100,8 @@
       const on = !liked.has(look.product.id); on ? liked.add(look.product.id) : liked.delete(look.product.id);
       heart.setAttribute("aria-pressed", String(on));
     });
-    const imgWrap = el("div", "lb-card-img"); const pi = new Image(); pi.src = look.product.image; pi.alt = ""; pi.loading = "lazy"; imgWrap.append(pi);
+    const imgWrap = el("div", "lb-card-img"); const pi = new Image(); pi.alt = ""; pi.loading = "lazy"; imgWrap.append(pi);
+    loadPhoto(pi, look.figureSource, look.product.image);
     const info = el("div", "lb-card-info"); const txt = el("div");
     txt.append(el("p", "lb-card-name", look.product.name), el("p", "lb-card-price", money(look.product.price)));
     const add = el("button", "lb-icon-btn"); add.type = "button"; add.setAttribute("aria-label", `Add ${look.product.name} to bag`); add.append(svg(PLUS));
@@ -93,7 +113,8 @@
     });
     info.append(txt, add); card.append(heart, imgWrap, info);
     // detail card
-    const dcard = el("div", "lb-card"); const dWrap = el("div", "lb-card-img"); const di = new Image(); di.src = look.detail.image; di.alt = look.detail.alt; di.loading = "lazy"; dWrap.append(di);
+    const dcard = el("div", "lb-card"); const dWrap = el("div", "lb-card-img"); const di = new Image(); di.alt = look.detail.alt; di.loading = "lazy"; dWrap.append(di);
+    loadPhoto(di, look.detail.imageSource, look.detail.image);
     const dInfo = el("div", "lb-card-info"); const dTxt = el("div"); dTxt.append(el("p", "lb-card-name", look.detail.label), el("p", "lb-card-text", look.detail.text)); dInfo.append(dTxt);
     dcard.append(dWrap, dInfo);
     pair.append(card, dcard); productsEl.append(pair); return pair;
