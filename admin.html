@@ -6,6 +6,8 @@
 <meta name="robots" content="noindex, nofollow" />
 <title>ELORA — Lookbook admin</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
 <style>
   :root { --paper:#f6f0e8; --paper-dark:#e9dfd2; --rose:#dcb7ac; --green:#244b3d; --green-dark:#19362c; --ink:#28251f; --muted:#746d63; --line:rgba(40,37,31,.17); }
   * { box-sizing: border-box; }
@@ -333,76 +335,129 @@
     $("exMsg").textContent = `Downloaded ${names.length} image files. If your browser asked, allow multiple downloads.`;
   });
 
-  /* ---------- server mode: admin sign-in, publish, customers ---------- */
-  const TOKEN_KEY = "elora_token";
-  let serverMode = false, isAdmin = false, customers = [];
-  let token = ""; try { token = localStorage.getItem(TOKEN_KEY) || ""; } catch { /* ignore */ }
-  const saveToken = v => { token = v; try { v ? localStorage.setItem(TOKEN_KEY, v) : localStorage.removeItem(TOKEN_KEY); } catch { /* ignore */ } };
-  const authHeaders = () => ({ "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) });
-  const blobToDataUrl = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(new Error("Could not read an image.")); r.readAsDataURL(blob); });
+  /* ---------- supabase mode: admin sign-in & customers ---------- */
+  const sb = typeof window.getEloraSupabase === "function" ? window.getEloraSupabase() : null;
+  let isAdmin = false, customers = [], currentUser = null;
 
-  async function whoami() {
-    isAdmin = false; if (!token) return;
-    try {
-      const r = await fetch("/api/me", { headers: authHeaders() });
-      if (r.ok) isAdmin = (await r.json()).user.role === "admin"; else saveToken("");
-    } catch { /* offline */ }
+  async function verifyAdmin(authUser) {
+    isAdmin = false;
+    currentUser = authUser || null;
+    if (!authUser || !sb) return false;
+    const { data, error } = await sb
+      .from("profiles")
+      .select("is_admin, role")
+      .eq("id", authUser.id)
+      .maybeSingle();
+    if (error) {
+      console.error("Admin check error:", error.message);
+      return false;
+    }
+    isAdmin = Boolean(data?.is_admin) || data?.role === "admin";
+    return isAdmin;
   }
+
   function syncLogin() {
-    $("publishBtn").disabled = !isAdmin; $("custSection").hidden = !isAdmin;
-    $("loginRow").hidden = !!token; $("logoutBtn").hidden = !token;
+    if (!sb) return;
+    $("publishBtn").disabled = !isAdmin;
+    $("custSection").hidden = !isAdmin;
+    $("loginRow").hidden = !!currentUser;
+    $("logoutBtn").hidden = !currentUser;
     $("srvMsg").className = "msg";
-    $("srvMsg").textContent = isAdmin ? "Signed in as admin. You can publish and manage customers."
-      : token ? "You are signed in, but this is not an admin account. Sign out and use the admin email."
-      : "Connected to your website server. Sign in as admin to publish changes.";
+    $("srvMsg").textContent = isAdmin
+      ? `Signed in as admin (${currentUser.email}). You can manage customers and export/download looks.`
+      : currentUser
+        ? "You are signed in, but this account does not have admin access."
+        : "Sign in with your Supabase admin email and password.";
     if (isAdmin) loadCustomers();
+    else { customers = []; renderCustomers(); }
   }
-  async function detectServer() {
-    try {
-      const r = await fetch("/api/status", { cache: "no-store" });
-      const j = r.ok ? await r.json() : null; if (!j || !j.ok) return;
-      const d = await (await fetch("/api/looks", { cache: "no-store" })).json();
-      serverMode = true; looks = Array.isArray(d.looks) ? d.looks : []; $("fAuto").value = ((d.autoplayMs || 0) / 1000).toString();
-    } catch { return; }
-    $("serverBox").hidden = false; $("serverHow").hidden = false; $("offlineBox").hidden = true; $("offlineHow").hidden = true;
-    await whoami(); syncLogin(); render();
+
+  async function initSupabaseAdmin() {
+    if (!sb) return;
+    $("serverBox").hidden = false;
+    $("serverHow").hidden = false;
+    $("offlineBox").hidden = true;
+    $("offlineHow").hidden = true;
+
+    const { data: { session } } = await sb.auth.getSession();
+    await verifyAdmin(session?.user || null);
+    syncLogin();
+
+    sb.auth.onAuthStateChange(async (_event, nextSession) => {
+      await verifyAdmin(nextSession?.user || null);
+      syncLogin();
+    });
   }
+
   $("loginBtn").addEventListener("click", async () => {
-    const msg = $("srvMsg"); msg.className = "msg";
+    const msg = $("srvMsg");
+    msg.className = "msg";
+    if (!sb) {
+      msg.className = "msg err";
+      msg.textContent = "Supabase is not configured in supabase-config.js.";
+      return;
+    }
     try {
-      const r = await fetch("/api/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: $("fEmail").value, password: $("fPass").value }) });
-      const j = await r.json(); if (!r.ok) throw new Error(j.error || "Could not sign in.");
-      if (j.user.role !== "admin") { await fetch("/api/logout", { method: "POST", headers: { Authorization: `Bearer ${j.token}` } }); throw new Error("That is a customer account, not the admin account."); }
-      saveToken(j.token); $("fPass").value = ""; await whoami(); syncLogin();
-    } catch (e) { msg.className = "msg err"; msg.textContent = e.message; }
-  });
-  $("fPass").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("loginBtn").click(); } });
-  $("logoutBtn").addEventListener("click", async () => {
-    try { await fetch("/api/logout", { method: "POST", headers: authHeaders() }); } catch { /* ignore */ }
-    saveToken(""); isAdmin = false; customers = []; syncLogin(); renderCustomers();
+      const { data, error } = await sb.auth.signInWithPassword({
+        email: $("fEmail").value.trim().toLowerCase(),
+        password: $("fPass").value
+      });
+      if (error) throw error;
+      const ok = await verifyAdmin(data.user);
+      if (!ok) {
+        await sb.auth.signOut();
+        throw new Error("This account is not marked as admin in public.profiles.");
+      }
+      $("fPass").value = "";
+      syncLogin();
+    } catch (e) {
+      msg.className = "msg err";
+      msg.textContent = e.message;
+    }
   });
 
-  $("publishBtn").addEventListener("click", async () => {
-    const msg = $("exMsg"); msg.className = "msg"; msg.textContent = "Publishing…"; $("publishBtn").disabled = true;
-    try {
-      const images = {}; for (const [name, blob] of pending) images[name] = await blobToDataUrl(blob);
-      const r = await fetch("/api/looks", { method: "POST", headers: authHeaders(),
-        body: JSON.stringify({ looks, autoplayMs: Math.round((Number($("fAuto").value) || 0) * 1000), images }) });
-      const j = await r.json().catch(() => ({}));
-      if (r.status === 401 || r.status === 403) { await whoami(); syncLogin(); throw new Error("Please sign in as admin again, then press Publish."); }
-      if (!r.ok) throw new Error(j.error || "Could not publish.");
-      pending.clear(); msg.textContent = `Published ${j.count} looks (${j.savedImages} new images). Reload your shop to see it.`;
-    } catch (e) { msg.className = "msg err"; msg.textContent = e.message; }
-    $("publishBtn").disabled = !isAdmin;
+  $("fPass").addEventListener("keydown", e => {
+    if (e.key === "Enter") { e.preventDefault(); $("loginBtn").click(); }
+  });
+
+  $("logoutBtn").addEventListener("click", async () => {
+    try { if (sb) await sb.auth.signOut(); } catch { /* ignore */ }
+    isAdmin = false;
+    currentUser = null;
+    customers = [];
+    syncLogin();
+    renderCustomers();
+  });
+
+  $("publishBtn").addEventListener("click", () => {
+    $("exMsg").className = "msg";
+    $("exMsg").textContent = "On static Netlify hosting, use 'Download looks.js' and 'Download new images' below, then push with gup.";
   });
 
   /* ---------- customers ---------- */
   async function loadCustomers() {
+    if (!sb || !isAdmin) return;
     try {
-      const r = await fetch("/api/users", { headers: authHeaders() });
-      if (r.ok) { customers = (await r.json()).users; renderCustomers(); }
-    } catch { /* ignore */ }
+      const { data, error } = await sb
+        .from("profiles")
+        .select("id, name, phone, place, email, role, is_admin, created_at")
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      customers = (data || []).map(row => ({
+        id: row.id,
+        name: row.name || "",
+        phone: row.phone || "",
+        place: row.place || "",
+        email: row.email || "",
+        createdAt: row.created_at || ""
+      }));
+      renderCustomers();
+    } catch (e) {
+      $("custMsg").className = "msg err";
+      $("custMsg").textContent = e.message || "Could not load profiles.";
+    }
   }
+
   function renderCustomers() {
     const q = $("custSearch").value.trim().toLowerCase(), list = $("custList");
     $("custCount").textContent = customers.length; list.innerHTML = "";
@@ -412,26 +467,19 @@
       const row = document.createElement("div"); row.className = "cust";
       const cell = (t, sub) => { const sp = document.createElement("span"); sp.textContent = t; if (sub) { const sm = document.createElement("small"); sm.textContent = sub; sp.append(sm); } return sp; };
       const date = c.createdAt ? new Date(c.createdAt).toLocaleDateString() : "";
-      const del = document.createElement("button"); del.type = "button"; del.className = "btn light"; del.textContent = "Remove"; del.style.padding = "8px 12px";
-      del.addEventListener("click", async () => {
-        if (!confirm(`Remove ${c.name} (${c.email}) from the customer list? They will be signed out and can register again.`)) return;
-        const r = await fetch(`/api/users/${c.id}`, { method: "DELETE", headers: authHeaders() });
-        $("custMsg").className = r.ok ? "msg" : "msg err"; $("custMsg").textContent = r.ok ? `Removed ${c.name}.` : "Could not remove that customer.";
-        if (r.ok) loadCustomers();
-      });
-      row.append(cell(c.name, `Joined ${date}`), cell(c.phone), cell(c.place), cell(c.email), del); list.append(row);
+      row.append(cell(c.name, `Joined ${date}`), cell(c.phone), cell(c.place), cell(c.email)); list.append(row);
     });
   }
   $("custSearch").addEventListener("input", renderCustomers);
   $("custCsv").addEventListener("click", () => {
-    const safe = v => { let t = String(v ?? ""); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return `"${t.replace(/"/g, '""')}"`; };   // stops spreadsheet formulas
+    const safe = v => { let t = String(v ?? ""); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return `"${t.replace(/"/g, '""')}"`; };
     const lines = [["Name", "Phone", "Place", "Email", "Joined"].map(safe).join(",")]
       .concat(customers.map(c => [c.name, c.phone, c.place, c.email, c.createdAt || ""].map(safe).join(",")));
     download("elora-customers.csv", new Blob(["\ufeff" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" }));
   });
 
   render();
-  detectServer();
+  initSupabaseAdmin();
 })();
 </script>
 </body>
