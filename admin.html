@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="robots" content="noindex, nofollow" />
-<title>ELORA — Lookbook admin</title>
+<title>ELORA — Admin</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
@@ -36,6 +36,9 @@
   .btn:hover { background:var(--green-dark); }
   .btn.light { background:transparent; color:var(--ink); border:1px solid var(--line); }
   .btn:disabled { opacity:.4; cursor:default; }
+  .mode-bar { display:flex; gap:12px; flex-wrap:wrap; }
+  .mode-btn { padding:14px 22px; border:1px solid var(--line); background:#fbf8f3; color:var(--ink); font-size:.75rem; letter-spacing:.1em; text-transform:uppercase; font-weight:600; }
+  .mode-btn.is-active { background:var(--green); color:#fff; border-color:var(--green); }
   .preview { aspect-ratio:4/5; border:1px solid var(--line); display:grid; place-items:center; overflow:hidden;
     background:conic-gradient(#e6e0d6 25%,#f4efe7 0 50%,#e6e0d6 0 75%,#f4efe7 0) 0 0/20px 20px; }
   .preview canvas { max-width:100%; max-height:100%; }
@@ -65,9 +68,9 @@
 <header>
   <div>
     <a class="back-link" href="index.html">← Back to shop</a>
-    <h1>ELORA <em>lookbook admin</em></h1>
+    <h1>ELORA <em>admin</em></h1>
   </div>
-  <p class="warn">Private tool for the shop owner. It runs only in your browser and saves nothing online. Keep this file on your computer; do not upload it to the live website.</p>
+  <p class="warn">Manage your lookbook carousel and cloth collection directly on your live storefront.</p>
 </header>
 
 <main>
@@ -91,68 +94,109 @@
     </div>
   </section>
 
-  <section>
-    <p class="step">Step 2</p>
-    <h2>Add a piece</h2>
-    <div class="cols">
-      <form id="addForm" novalidate>
-        <label>Name <input type="text" id="fName" placeholder="e.g. Sunflower Embroidered Blouse" required></label>
-        <div class="row">
-          <label>Price (₹) <input type="number" id="fPrice" min="0" step="1" placeholder="1499" required></label>
-          <label>Short caption (shown in italics) <input type="text" id="fCaption" placeholder="e.g. Sunflowers in bloom"></label>
+  <div class="mode-bar" role="tablist" aria-label="Admin sections">
+    <button type="button" class="mode-btn is-active" id="tabCarousel" role="tab" aria-selected="true">Collection Carousel</button>
+    <button type="button" class="mode-btn" id="tabCollection" role="tab" aria-selected="false">Cloth Collection</button>
+  </div>
+
+  <div id="carouselPanel" style="display:grid;gap:28px">
+    <section>
+      <p class="step">Carousel — Step 2</p>
+      <h2>Add a carousel piece</h2>
+      <div class="cols">
+        <form id="addForm" novalidate>
+          <label>Name <input type="text" id="fName" placeholder="e.g. Sunflower Embroidered Blouse" required></label>
+          <div class="row">
+            <label>Price (₹) <input type="number" id="fPrice" min="0" step="1" placeholder="1499" required></label>
+            <label>Short caption (shown in italics) <input type="text" id="fCaption" placeholder="e.g. Sunflowers in bloom"></label>
+          </div>
+          <label>Close-up description <textarea id="fText" rows="2" placeholder="One sentence about this piece. Only say what is true."></textarea></label>
+          <label>Describe the photo for screen readers <input type="text" id="fAlt" placeholder="Leave empty to use the name"></label>
+          <label>Garment photo — choose a JPG, PNG or WebP from your phone, tablet or computer (a plain background works best)
+            <input type="file" id="fPhoto" accept="image/*" required>
+          </label>
+          <label style="grid-auto-flow:column;justify-content:start;align-items:center;gap:10px"><input type="checkbox" id="fRemove" checked> Remove the background automatically</label>
+          <label>How strongly to remove the background
+            <span class="range"><input type="range" id="fTol" min="8" max="90" value="36"><output id="tolOut">36</output></span>
+            <span class="hint">If part of the garment disappears, lower it. If background is left, raise it.</span>
+          </label>
+          <label>Close-up photo (optional; the garment photo is used if empty)
+            <input type="file" id="fDetail" accept="image/*">
+          </label>
+          <button type="submit" class="btn" id="addBtn" disabled>Add to lookbook</button>
+          <p class="msg" id="addMsg" role="status"></p>
+        </form>
+        <div>
+          <div class="preview" id="preview"><span class="hint">Preview appears here</span></div>
+          <p class="hint">Preview of the cut-out on a checkerboard. Checkerboard showing means transparent.</p>
         </div>
-        <label>Close-up description <textarea id="fText" rows="2" placeholder="One sentence about this piece. Only say what is true."></textarea></label>
-        <label>Describe the photo for screen readers <input type="text" id="fAlt" placeholder="Leave empty to use the name"></label>
-        <label>Garment photo — choose a JPG, PNG or WebP from your phone, tablet or computer (a plain background works best)
-          <input type="file" id="fPhoto" accept="image/*" required>
-        </label>
-        <label style="grid-auto-flow:column;justify-content:start;align-items:center;gap:10px"><input type="checkbox" id="fRemove" checked> Remove the background automatically</label>
-        <label>How strongly to remove the background
-          <span class="range"><input type="range" id="fTol" min="8" max="90" value="36"><output id="tolOut">36</output></span>
-          <span class="hint">If part of the garment disappears, lower it. If background is left, raise it.</span>
-        </label>
-        <label>Close-up photo (optional; the garment photo is used if empty)
-          <input type="file" id="fDetail" accept="image/*">
-        </label>
-        <button type="submit" class="btn" id="addBtn" disabled>Add to lookbook</button>
-        <p class="msg" id="addMsg" role="status"></p>
-      </form>
-      <div>
-        <div class="preview" id="preview"><span class="hint">Preview appears here</span></div>
-        <p class="hint">Preview of the cut-out on a checkerboard. Checkerboard showing means transparent.</p>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section>
-    <p class="step">Step 3</p>
-    <h2>Your looks <span id="count" class="tag">0</span></h2>
-    <p class="hint" style="margin-top:0">The order here is the order of the loop. Edit names and prices directly.</p>
-    <div class="list" id="list"></div>
-    <label style="margin-top:18px;max-width:320px">Seconds between automatic changes (0 = no automatic loop)
-      <input type="number" id="fAuto" min="0" max="30" step="0.5" value="3.6">
-    </label>
-  </section>
+    <section>
+      <p class="step">Carousel — Step 3</p>
+      <h2>Your looks <span id="count" class="tag">0</span></h2>
+      <p class="hint" style="margin-top:0">The order here is the order of the loop. Edit names and prices directly.</p>
+      <div class="list" id="list"></div>
+      <label style="margin-top:18px;max-width:320px">Seconds between automatic changes (0 = no automatic loop)
+        <input type="number" id="fAuto" min="0" max="30" step="0.5" value="3.6">
+      </label>
+    </section>
 
-  <section>
-    <p class="step">Step 4</p>
-    <h2>Publish</h2>
-    <div id="serverHow" hidden>
-      <button class="btn" id="publishBtn" type="button" disabled>Publish to website</button>
-      <p class="hint">Uploads your photos and updates the live lookbook straight away. Reload the shop to see the change.</p>
-    </div>
-    <div id="offlineHow">
-      <button class="btn" id="dlJs" type="button">Download looks.js</button>
-      <button class="btn light" id="dlImgs" type="button">Download new images</button>
-      <ol>
-        <li>Put the downloaded <code>looks.js</code> in your website folder, replacing the old one.</li>
-        <li>Put the downloaded image files in <code>images/lookbook/</code>.</li>
-        <li>Upload both to your website hosting, then refresh the site.</li>
-      </ol>
-    </div>
-    <p class="msg" id="exMsg" role="status"></p>
-    <p class="hint">Removed a look? Its image file stays in the folder; delete it by hand if you like. The shop's bag uses the name and price shown here.</p>
-  </section>
+    <section>
+      <p class="step">Carousel — Step 4</p>
+      <h2>Publish carousel</h2>
+      <div id="serverHow" hidden>
+        <button class="btn" id="publishBtn" type="button" disabled>Publish to website</button>
+        <p class="hint">Uploads your photos and updates the live lookbook straight away. Reload the shop to see the change.</p>
+      </div>
+      <div id="offlineHow">
+        <button class="btn" id="dlJs" type="button">Download looks.js</button>
+        <button class="btn light" id="dlImgs" type="button">Download new images</button>
+        <ol>
+          <li>Put the downloaded <code>looks.js</code> in your website folder, replacing the old one.</li>
+          <li>Put the downloaded image files in <code>images/lookbook/</code>.</li>
+          <li>Upload both to your website hosting, then refresh the site.</li>
+        </ol>
+      </div>
+      <p class="msg" id="exMsg" role="status"></p>
+      <p class="hint">Removed a look? Its image file stays in the folder; delete it by hand if you like. The shop's bag uses the name and price shown here.</p>
+    </section>
+  </div>
+
+  <div id="collectionPanel" style="display:grid;gap:28px" hidden>
+    <section id="shopProductsCard">
+      <p class="step">Cloth Collection</p>
+      <h2>Shop products <span id="prodCount" class="tag">0</span></h2>
+      <p class="hint" style="margin-top:0">Add, edit, reorder, or remove items shown in the main shop grid below the lookbook.</p>
+
+      <div class="row" style="margin-top:12px">
+        <label>Photo
+          <input type="file" id="prodFile" accept="image/*">
+        </label>
+        <label>Item name
+          <input type="text" id="prodName" placeholder="e.g. Floral Linen Shirt">
+        </label>
+        <label>Category / subtitle
+          <input type="text" id="prodCategory" placeholder="e.g. Hand embroidery">
+        </label>
+        <label>Price (INR ₹)
+          <input type="number" id="prodPrice" min="0" step="1" placeholder="1499">
+        </label>
+      </div>
+      <label>Badge tag
+        <input type="text" id="prodTag" placeholder="e.g. HAND EMBROIDERED">
+      </label>
+
+      <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
+        <button type="button" class="btn light" id="addProdBtn">Add to shop grid</button>
+        <button type="button" class="btn" id="saveProdsBtn" disabled>Save shop products</button>
+      </div>
+      <p class="msg" id="prodMsg" role="status"></p>
+
+      <div id="prodList" style="margin-top:16px;display:grid;gap:10px"></div>
+    </section>
+  </div>
 
   <section id="custSection" hidden>
     <p class="step">Admin</p>
@@ -161,38 +205,6 @@
     <div class="list" id="custList"></div>
     <p class="msg" id="custMsg" role="status"></p>
     <button class="btn light" id="custCsv" type="button">Download list (CSV)</button>
-  </section>
-
-  <section id="shopProductsCard">
-    <p class="step">SHOP GRID</p>
-    <h2>Shop products <span id="prodCount" class="tag">0</span></h2>
-    <p class="hint" style="margin-top:0">Add, edit, reorder, or remove items shown in the main shop grid below the lookbook.</p>
-
-    <div class="row" style="margin-top:12px">
-      <label>Photo
-        <input type="file" id="prodFile" accept="image/*">
-      </label>
-      <label>Item name
-        <input type="text" id="prodName" placeholder="e.g. Floral Linen Shirt">
-      </label>
-      <label>Category / subtitle
-        <input type="text" id="prodCategory" placeholder="e.g. Hand embroidery">
-      </label>
-      <label>Price (INR ₹)
-        <input type="number" id="prodPrice" min="0" step="1" placeholder="1499">
-      </label>
-    </div>
-    <label>Badge tag
-      <input type="text" id="prodTag" placeholder="e.g. HAND EMBROIDERED">
-    </label>
-
-    <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
-      <button type="button" class="btn light" id="addProdBtn">Add to shop grid</button>
-      <button type="button" class="btn" id="saveProdsBtn" disabled>Save shop products</button>
-    </div>
-    <p class="msg" id="prodMsg" role="status"></p>
-
-    <div id="prodList" style="margin-top:16px;display:grid;gap:10px"></div>
   </section>
 </main>
 
@@ -205,6 +217,18 @@
   const pending = new Map();
   const thumbs = new Map();
   let photoImg = null, work = null;
+
+  function setMode(mode) {
+    const isCarousel = mode !== "collection";
+    $("carouselPanel").hidden = !isCarousel;
+    $("collectionPanel").hidden = isCarousel;
+    $("tabCarousel").classList.toggle("is-active", isCarousel);
+    $("tabCollection").classList.toggle("is-active", !isCarousel);
+    $("tabCarousel").setAttribute("aria-selected", String(isCarousel));
+    $("tabCollection").setAttribute("aria-selected", String(!isCarousel));
+  }
+  $("tabCarousel").addEventListener("click", () => setMode("carousel"));
+  $("tabCollection").addEventListener("click", () => setMode("collection"));
 
   const slug = s => (s || "look").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "look";
   const loadImage = file => new Promise((res, rej) => {
@@ -364,6 +388,13 @@
   let shopProducts = [];
   const pendingProdFiles = new Map();
 
+  function escAttr(v) {
+    return String(v || "")
+      .replace(/&/g, "\x26amp;")
+      .replace(/"/g, "\x26quot;")
+      .replace(/</g, "\x26lt;");
+  }
+
   function resolveLookAsset(pathOrUrl) {
     if (!pathOrUrl) return "";
     if (/^https?:\/\//i.test(pathOrUrl) || pathOrUrl.startsWith("/")) return pathOrUrl;
@@ -498,10 +529,6 @@
       $("publishBtn").disabled = !isAdmin;
     }
   });
-
-  function escAttr(v) {
-    return String(v || "").replace(/&/g, "&").replace(/"/g, """).replace(/</g, "<");
-  }
 
   function renderShopProductsAdmin() {
     const list = $("prodList");
