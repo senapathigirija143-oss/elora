@@ -312,7 +312,14 @@
           </div>
         </div>
       </div>
-
+<div class="shop-controls" id="shopControls" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:24px">
+  <input type="search" id="productSearch" placeholder="Search clothes by name, category or tag..." aria-label="Search clothes" style="flex:1;min-width:220px;max-width:360px;padding:10px 14px;border:1px solid rgba(40,37,31,.22);background:transparent;font:inherit">
+  <div id="categoryFilters" style="display:flex;flex-wrap:wrap;gap:8px" role="group" aria-label="Filter by category">
+    <button type="button" class="cat-btn is-active" data-category="all">All</button>
+    <button type="button" class="cat-btn" data-category="custom printed shirts">Custom Printed Shirts</button>
+    <button type="button" class="cat-btn" data-category="handcrafted embroidery">Handcrafted Embroidery</button>
+  </div>
+</div>
       <div class="product-grid" id="productGrid"></div>
     </section>
 

@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex, nofollow" />
+<title>ELORA — Cloth Collection Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<style>
+  :root { --paper:#f6f0e8; --paper-dark:#e9dfd2; --rose:#dcb7ac; --green:#244b3d; --green-dark:#19362c; --ink:#28251f; --muted:#746d63; --line:rgba(40,37,31,.17); }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:400 15px/1.6 "DM Sans", sans-serif; }
+  [hidden] { display:none !important; }
+  .top-nav { display:flex; gap:14px; flex-wrap:wrap; margin-bottom:10px; }
+  .nav-link { font-size:.7rem; letter-spacing:.14em; text-transform:uppercase; color:var(--green); text-decoration:none; border-bottom:1px solid transparent; }
+  .nav-link:hover { border-bottom-color:var(--green); }
+  header { padding:28px 6vw; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; }
+  h1 { margin:0; font:400 1.8rem "Playfair Display", Georgia, serif; letter-spacing:-.02em; }
+  h1 em { color:var(--green); }
+  h2 { margin:0 0 14px; font:400 1.35rem "Playfair Display", Georgia, serif; }
+  main { max-width:1100px; margin:0 auto; padding:32px 6vw 90px; display:grid; gap:28px; }
+  section { background:#fbf8f3; border:1px solid var(--line); padding:26px; }
+  .step { font-size:.62rem; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); margin:0 0 6px; }
+  label { display:grid; gap:6px; font-size:.78rem; margin-bottom:14px; }
+  input[type=text], input[type=number], input[type=password], select { width:100%; padding:11px 12px; border:1px solid var(--line); background:rgba(246,240,232,.6); font:inherit; color:var(--ink); border-radius:0; }
+  input[type=file] { font:inherit; font-size:.8rem; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:800px){ .row { grid-template-columns:1fr; } }
+  button { font:inherit; cursor:pointer; }
+  .btn { padding:12px 18px; border:0; background:var(--green); color:#fff; font-size:.7rem; letter-spacing:.1em; text-transform:uppercase; }
+  .btn:hover { background:var(--green-dark); }
+  .btn.light { background:transparent; color:var(--ink); border:1px solid var(--line); }
+  .btn.sm { padding:8px 12px; font-size:.66rem; }
+  .btn:disabled { opacity:.4; cursor:default; }
+  .hint { font-size:.72rem; color:var(--muted); margin:6px 0 0; }
+  .list { display:grid; gap:12px; }
+  .item { display:grid; grid-template-columns:76px 1fr auto; gap:14px; align-items:center; padding:12px; border:1px solid var(--line); background:var(--paper); }
+  .item img { width:76px; height:88px; object-fit:cover; background:var(--paper-dark); }
+  .item .fields { display:grid; grid-template-columns:2fr 1fr 1.5fr 1.4fr; gap:10px; }
+  @media (max-width:800px){ .item { grid-template-columns:60px 1fr; } .item .fields { grid-template-columns:1fr; } .item .acts { grid-column:1/-1; } }
+  .item input { padding:8px 10px; font-size:.8rem; }
+  .acts { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+  .acts button { min-width:34px; height:34px; border:1px solid var(--line); background:transparent; }
+  .acts button:hover:not(:disabled) { background:var(--green); color:#fff; }
+  .msg { font-size:.8rem; margin:10px 0 0; min-height:1.2em; }
+  .msg.err { color:#9b2c2c; }
+  .tag { display:inline-block; font-size:.6rem; letter-spacing:.1em; text-transform:uppercase; background:var(--rose); padding:2px 7px; margin-left:8px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="top-nav">
+      <a class="nav-link" href="index.html">← Shop</a>
+      <a class="nav-link" href="admin-carousel.html">Go to Carousel Admin →</a>
+    </div>
+    <h1>ELORA <em>cloth collection admin</em></h1>
+  </div>
+  <a class="btn light sm" href="admin-carousel.html">Switch to Carousel Admin</a>
+</header>
+
+<main>
+  <section>
+    <p class="step">1. Admin Sign-In</p>
+    <h2>Connect</h2>
+    <p class="msg" id="srvMsg" style="margin-top:0">Sign in with your Supabase admin account to add, update, or delete cloth items.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;max-width:640px" id="loginRow">
+      <input type="text" id="fEmail" placeholder="Admin email" autocomplete="username" style="flex:1;min-width:180px">
+      <input type="password" id="fPass" placeholder="Password" autocomplete="current-password" style="flex:1;min-width:160px">
+      <button class="btn" id="loginBtn" type="button">Sign in</button>
+    </div>
+    <button class="btn light" id="logoutBtn" type="button" hidden>Sign out</button>
+  </section>
+
+  <section>
+    <p class="step">2. Add Cloth Item</p>
+    <h2>Add new cloth piece</h2>
+    <div class="row">
+      <label>Photo
+        <input type="file" id="prodFile" accept="image/*">
+      </label>
+      <label>Item name
+        <input type="text" id="prodName" placeholder="e.g. Botanical Line Tee">
+      </label>
+      <label>Category
+        <input type="text" id="prodCategory" list="categoryPresets" placeholder="Custom Printed Shirts or Handcrafted Embroidery">
+        <datalist id="categoryPresets">
+          <option value="Custom Printed Shirts"></option>
+          <option value="Handcrafted Embroidery"></option>
+        </datalist>
+      </label>
+      <label>Price (INR ₹)
+        <input type="number" id="prodPrice" min="0" step="1" placeholder="1299">
+      </label>
+    </div>
+    <label>Badge tag
+      <input type="text" id="prodTag" placeholder="e.g. CUSTOM PRINT or HAND EMBROIDERED">
+    </label>
+    <button type="button" class="btn light" id="addProdBtn">Add item to list</button>
+    <p class="msg" id="addMsg" role="status"></p>
+  </section>
+
+  <section>
+    <p class="step">3. Edit, Update & Delete</p>
+    <h2>Cloth collection items <span id="prodCount" class="tag">0</span></h2>
+    <p class="hint" style="margin-top:0">Edit name, price, category, or tag inline, change photo, reorder, or delete, then click Save & Update Website.</p>
+    <div id="prodList" class="list" style="margin-top:14px"></div>
+    <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
+      <button type="button" class="btn" id="saveProdsBtn" disabled>Save & update website</button>
+    </div>
+    <p class="msg" id="prodMsg" role="status"></p>
+  </section>
+</main>
+
+<script>
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const sb = typeof window.getEloraSupabase === "function" ? window.getEloraSupabase() : null;
+  let isAdmin = false, currentUser = null;
+  let shopProducts = [];
+  const pendingProdFiles = new Map();
+
+  function escAttr(v) {
+    return String(v || "")
+      .replace(/&/g, "\x26amp;")
+      .replace(/"/g, "\x26quot;")
+      .replace(/</g, "\x26lt;");
+  }
+
+  function renderShopProductsAdmin() {
+    const list = $("prodList");
+    const count = $("prodCount");
+    if (!list) return;
+    if (count) count.textContent = shopProducts.length;
+    if (!shopProducts.length) {
+      list.innerHTML = '<p class="hint">No cloth items yet. Add one above and click Save & update website.</p>';
+      return;
+    }
+    list.innerHTML = shopProducts.map((p, idx) => `
+      <div class="item">
+        <img src="${escAttr(p.image_path)}" alt="">
+        <div class="fields">
+          <input type="text" data-pfield="name" data-pidx="${idx}" value="${escAttr(p.name)}" placeholder="Item name" aria-label="Item name">
+          <input type="number" data-pfield="price" data-pidx="${idx}" value="${p.price || 0}" placeholder="Price" aria-label="Price">
+          <input type="text" data-pfield="category" data-pidx="${idx}" list="categoryPresets" value="${escAttr(p.category)}" placeholder="Category" aria-label="Category">
+          <input type="text" data-pfield="tag" data-pidx="${idx}" value="${escAttr(p.tag)}" placeholder="Tag" aria-label="Tag">
+        </div>
+        <div class="acts">
+          <label class="btn light sm" style="margin:0;cursor:pointer">Photo<input type="file" accept="image/*" data-preplace="${idx}" hidden></label>
+          <button type="button" data-pmove="-1" data-pidx="${idx}" ${idx === 0 ? "disabled" : ""} aria-label="Move up">↑</button>
+          <button type="button" data-pmove="1" data-pidx="${idx}" ${idx === shopProducts.length - 1 ? "disabled" : ""} aria-label="Move down">↓</button>
+          <button type="button" data-pdel="${idx}" aria-label="Delete item">✕</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  async function loadProductsFromSupabase() {
+    if (!sb) return;
+    const { data, error } = await sb
+      .from("products")
+      .select("id, position, name, category, price, tag, image_path")
+      .order("position", { ascending: true });
+    if (!error && Array.isArray(data)) {
+      shopProducts = data;
+      renderShopProductsAdmin();
+    }
+  }
+
+  $("prodList")?.addEventListener("input", e => {
+    const idx = Number(e.target.dataset.pidx);
+    const field = e.target.dataset.pfield;
+    if (!Number.isNaN(idx) && field && shopProducts[idx]) {
+      shopProducts[idx][field] = field === "price" ? Number(e.target.value) || 0 : e.target.value;
+    }
+  });
+
+  $("prodList")?.addEventListener("change", e => {
+    const idx = Number(e.target.dataset.preplace);
+    const file = e.target.files?.[0];
+    if (!Number.isNaN(idx) && file && shopProducts[idx]) {
+      const cleanName = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+      const previewUrl = URL.createObjectURL(file);
+      pendingProdFiles.set(previewUrl, { fileName: cleanName, file });
+      shopProducts[idx].image_path = previewUrl;
+      renderShopProductsAdmin();
+    }
+  });
+
+  $("prodList")?.addEventListener("click", e => {
+    const del = e.target.dataset.pdel;
+    if (del !== undefined) {
+      const idx = Number(del);
+      if (!confirm(`Delete “${shopProducts[idx]?.name || "this item"}”?`)) return;
+      shopProducts.splice(idx, 1);
+      renderShopProductsAdmin();
+      return;
+    }
+    const move = e.target.dataset.pmove;
+    if (move !== undefined) {
+      const idx = Number(e.target.dataset.pidx);
+      const next = idx + Number(move);
+      if (next >= 0 && next < shopProducts.length) {
+        [shopProducts[idx], shopProducts[next]] = [shopProducts[next], shopProducts[idx]];
+        renderShopProductsAdmin();
+      }
+    }
+  });
+
+  $("addProdBtn")?.addEventListener("click", () => {
+    const msg = $("addMsg"); msg.className = "msg";
+    const file = $("prodFile")?.files?.[0];
+    const name = $("prodName")?.value.trim();
+    const category = $("prodCategory")?.value.trim() || "Handcrafted Embroidery";
+    const price = Number($("prodPrice")?.value);
+    const tag = $("prodTag")?.value.trim() || "MADE WITH CARE";
+
+    if (!file || !name || !(price >= 0) || $("prodPrice").value === "") {
+      msg.className = "msg err";
+      msg.textContent = "Please choose a photo, enter an item name, and enter a price.";
+      return;
+    }
+
+    const cleanName = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+    const previewUrl = URL.createObjectURL(file);
+    pendingProdFiles.set(previewUrl, { fileName: cleanName, file });
+
+    shopProducts.push({ position: shopProducts.length, name, category, price, tag, image_path: previewUrl });
+    renderShopProductsAdmin();
+
+    $("prodFile").value = ""; $("prodName").value = ""; $("prodCategory").value = ""; $("prodPrice").value = ""; $("prodTag").value = "";
+    msg.textContent = `Added “${name}” to list. Click Save & update website below to publish.`;
+  });
+
+  $("saveProdsBtn")?.addEventListener("click", async () => {
+    const msg = $("prodMsg"); msg.className = "msg";
+    if (!sb || !isAdmin) { msg.className = "msg err"; msg.textContent = "Sign in as admin first."; return; }
+    msg.textContent = "Uploading photos and saving cloth collection…";
+    $("saveProdsBtn").disabled = true;
+
+    try {
+      for (const item of shopProducts) {
+        if (pendingProdFiles.has(item.image_path)) {
+          const { fileName, file } = pendingProdFiles.get(item.image_path);
+          const storagePath = `products/${fileName}`;
+          const { error: upErr } = await sb.storage.from("lookbook").upload(storagePath, file, { contentType: file.type || "image/jpeg", upsert: true });
+          if (upErr) throw upErr;
+          const { data: pub } = sb.storage.from("lookbook").getPublicUrl(storagePath);
+          pendingProdFiles.delete(item.image_path);
+          item.image_path = pub.publicUrl;
+        }
+      }
+
+      const { error: delErr } = await sb.from("products").delete().neq("id", 0);
+      if (delErr) throw delErr;
+
+      if (shopProducts.length) {
+        const rows = shopProducts.map((p, idx) => ({
+          position: idx,
+          name: p.name,
+          category: p.category || "Handcrafted Embroidery",
+          price: Number(p.price) || 0,
+          tag: p.tag || "MADE WITH CARE",
+          image_path: p.image_path
+        }));
+        const { error: insErr } = await sb.from("products").insert(rows);
+        if (insErr) throw insErr;
+      }
+
+      await loadProductsFromSupabase();
+      msg.textContent = `Updated ${shopProducts.length} cloth item(s) on the live website!`;
+    } catch (e) {
+      msg.className = "msg err"; msg.textContent = e.message || "Could not save cloth collection.";
+    } finally {
+      $("saveProdsBtn").disabled = !isAdmin;
+    }
+  });
+
+  async function verifyAdmin(authUser) {
+    isAdmin = false; currentUser = authUser || null;
+    if (!authUser || !sb) return false;
+    const { data, error } = await sb.from("profiles").select("is_admin, role").eq("id", authUser.id).maybeSingle();
+    if (error) return false;
+    isAdmin = Boolean(data?.is_admin) || data?.role === "admin";
+    return isAdmin;
+  }
+
+  function syncLogin() {
+    if (!sb) return;
+    $("saveProdsBtn").disabled = !isAdmin;
+    $("loginRow").hidden = !!currentUser;
+    $("logoutBtn").hidden = !currentUser;
+    $("srvMsg").className = "msg";
+    $("srvMsg").textContent = isAdmin
+      ? `Signed in as admin (${currentUser.email}).`
+      : currentUser ? "Signed in, but this account is not an admin." : "Sign in with your Supabase admin email and password.";
+  }
+
+  $("loginBtn").addEventListener("click", async () => {
+    const msg = $("srvMsg"); msg.className = "msg";
+    try { const { error } = await sb.auth.signInWithPassword({ email: $("fEmail").value.trim(), password: $("fPass").value }); if (error) throw error; }
+    catch (e) { msg.className = "msg err"; msg.textContent = e.message || "Sign in failed."; }
+  });
+  $("logoutBtn").addEventListener("click", async () => { if (sb) await sb.auth.signOut(); });
+
+  (async () => {
+    if (!sb) return;
+    const { data: { session } } = await sb.auth.getSession();
+    await verifyAdmin(session?.user || null);
+    syncLogin();
+    await loadProductsFromSupabase();
+    sb.auth.onAuthStateChange(async (_e, nextSession) => {
+      await verifyAdmin(nextSession?.user || null);
+      syncLogin();
+      if (isAdmin) await loadProductsFromSupabase();
+    });
+  })();
+})();
+</script>
+</body>
+</html>

@@ -398,3 +398,20 @@ body.no-js .reveal { opacity: 1; transform: none; }
 .bump { animation: bagBump .55s cubic-bezier(.3, .7, .3, 1); }
 .bump span { animation: badgePop .55s cubic-bezier(.3, .7, .3, 1); }
 @media (prefers-reduced-motion: reduce) { .bump, .bump span { animation: none; } }
+
+.cat-btn {
+  padding: 8px 14px;
+  border: 1px solid rgba(40, 37, 31, .22);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: .78rem;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.cat-btn.is-active {
+  background: #244b3d;
+  color: #fff;
+  border-color: #244b3d;
+}

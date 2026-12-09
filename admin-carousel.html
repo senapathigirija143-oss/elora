@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex, nofollow" />
+<title>ELORA — Carousel Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<style>
+  :root { --paper:#f6f0e8; --paper-dark:#e9dfd2; --rose:#dcb7ac; --green:#244b3d; --green-dark:#19362c; --ink:#28251f; --muted:#746d63; --line:rgba(40,37,31,.17); }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:400 15px/1.6 "DM Sans", sans-serif; }
+  [hidden] { display:none !important; }
+  .top-nav { display:flex; gap:14px; flex-wrap:wrap; margin-bottom:10px; }
+  .nav-link { font-size:.7rem; letter-spacing:.14em; text-transform:uppercase; color:var(--green); text-decoration:none; border-bottom:1px solid transparent; }
+  .nav-link:hover { border-bottom-color:var(--green); }
+  header { padding:28px 6vw; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; }
+  h1 { margin:0; font:400 1.8rem "Playfair Display", Georgia, serif; letter-spacing:-.02em; }
+  h1 em { color:var(--green); }
+  h2 { margin:0 0 14px; font:400 1.35rem "Playfair Display", Georgia, serif; }
+  main { max-width:1100px; margin:0 auto; padding:32px 6vw 90px; display:grid; gap:28px; }
+  section { background:#fbf8f3; border:1px solid var(--line); padding:26px; }
+  .step { font-size:.62rem; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); margin:0 0 6px; }
+  label { display:grid; gap:6px; font-size:.78rem; margin-bottom:14px; }
+  input[type=text], input[type=number], input[type=password], textarea { width:100%; padding:11px 12px; border:1px solid var(--line); background:rgba(246,240,232,.6); font:inherit; color:var(--ink); border-radius:0; }
+  input[type=file] { font:inherit; font-size:.8rem; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .cols { display:grid; grid-template-columns:1.1fr .9fr; gap:28px; }
+  @media (max-width:800px){ .row, .cols { grid-template-columns:1fr; } }
+  button { font:inherit; cursor:pointer; }
+  .btn { padding:12px 18px; border:0; background:var(--green); color:#fff; font-size:.7rem; letter-spacing:.1em; text-transform:uppercase; }
+  .btn:hover { background:var(--green-dark); }
+  .btn.light { background:transparent; color:var(--ink); border:1px solid var(--line); }
+  .btn.sm { padding:8px 12px; font-size:.66rem; }
+  .btn:disabled { opacity:.4; cursor:default; }
+  .preview { aspect-ratio:4/5; border:1px solid var(--line); display:grid; place-items:center; overflow:hidden;
+    background:conic-gradient(#e6e0d6 25%,#f4efe7 0 50%,#e6e0d6 0 75%,#f4efe7 0) 0 0/20px 20px; }
+  .preview canvas { max-width:100%; max-height:100%; }
+  .hint { font-size:.72rem; color:var(--muted); margin:6px 0 0; }
+  .range { display:flex; align-items:center; gap:12px; }
+  .range input { flex:1; }
+  .list { display:grid; gap:12px; }
+  .item { display:grid; grid-template-columns:72px 1fr auto; gap:14px; align-items:center; padding:12px; border:1px solid var(--line); background:var(--paper); }
+  .item img { width:72px; height:84px; object-fit:contain; background:var(--paper-dark); }
+  .item .fields { display:grid; grid-template-columns:2fr 1fr 2fr; gap:10px; }
+  @media (max-width:800px){ .item { grid-template-columns:56px 1fr; } .item .fields { grid-template-columns:1fr; } .item .acts { grid-column:1/-1; } }
+  .item input { padding:8px 10px; font-size:.8rem; }
+  .acts { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+  .acts button { min-width:34px; height:34px; border:1px solid var(--line); background:transparent; }
+  .acts button:hover:not(:disabled) { background:var(--green); color:#fff; }
+  .msg { font-size:.8rem; margin:10px 0 0; min-height:1.2em; }
+  .msg.err { color:#9b2c2c; }
+  .tag { display:inline-block; font-size:.6rem; letter-spacing:.1em; text-transform:uppercase; background:var(--rose); padding:2px 7px; margin-left:8px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="top-nav">
+      <a class="nav-link" href="index.html">← Shop</a>
+      <a class="nav-link" href="admin-products.html">Go to Products Admin →</a>
+    </div>
+    <h1>ELORA <em>carousel admin</em></h1>
+  </div>
+  <a class="btn light sm" href="admin-products.html">Switch to Cloth Collection Admin</a>
+</header>
+
+<main>
+  <section>
+    <p class="step">1. Admin Sign-In</p>
+    <h2>Connect</h2>
+    <p class="msg" id="srvMsg" style="margin-top:0">Sign in with your Supabase admin account to add, edit, or delete carousel slides.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;max-width:640px" id="loginRow">
+      <input type="text" id="fEmail" placeholder="Admin email" autocomplete="username" style="flex:1;min-width:180px">
+      <input type="password" id="fPass" placeholder="Password" autocomplete="current-password" style="flex:1;min-width:160px">
+      <button class="btn" id="loginBtn" type="button">Sign in</button>
+    </div>
+    <button class="btn light" id="logoutBtn" type="button" hidden>Sign out</button>
+  </section>
+
+  <section>
+    <p class="step">2. Add Slide</p>
+    <h2>Add a carousel piece</h2>
+    <div class="cols">
+      <form id="addForm" novalidate>
+        <label>Name <input type="text" id="fName" placeholder="e.g. Sunflower Embroidered Blouse" required></label>
+        <div class="row">
+          <label>Price (₹) <input type="number" id="fPrice" min="0" step="1" placeholder="1499" required></label>
+          <label>Short caption (shown in italics) <input type="text" id="fCaption" placeholder="e.g. Sunflowers in bloom"></label>
+        </div>
+        <label>Close-up description <textarea id="fText" rows="2" placeholder="One sentence about this piece."></textarea></label>
+        <label>Describe the photo for screen readers <input type="text" id="fAlt" placeholder="Leave empty to use the name"></label>
+        <label>Garment photo
+          <input type="file" id="fPhoto" accept="image/*" required>
+        </label>
+        <label style="grid-auto-flow:column;justify-content:start;align-items:center;gap:10px"><input type="checkbox" id="fRemove" checked> Remove the background automatically</label>
+        <label>How strongly to remove the background
+          <span class="range"><input type="range" id="fTol" min="8" max="90" value="36"><output id="tolOut">36</output></span>
+        </label>
+        <label>Close-up photo (optional)
+          <input type="file" id="fDetail" accept="image/*">
+        </label>
+        <button type="submit" class="btn" id="addBtn" disabled>Add to carousel</button>
+        <p class="msg" id="addMsg" role="status"></p>
+      </form>
+      <div>
+        <div class="preview" id="preview"><span class="hint">Preview appears here</span></div>
+        <p class="hint">Preview of the cut-out on a checkerboard.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <p class="step">3. Edit, Reorder & Delete</p>
+    <h2>Carousel slides <span id="count" class="tag">0</span></h2>
+    <p class="hint" style="margin-top:0">Update names, prices, or captions directly, move slides up/down, or delete any slide, then click Publish.</p>
+    <div class="list" id="list"></div>
+    <label style="margin-top:18px;max-width:320px">Seconds between automatic changes (0 = off)
+      <input type="number" id="fAuto" min="0" max="30" step="0.5" value="3.6">
+    </label>
+    <div style="margin-top:14px">
+      <button class="btn" id="publishBtn" type="button" disabled>Publish carousel changes</button>
+      <p class="msg" id="exMsg" role="status"></p>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const MAX_FIG = 1000, MAX_DETAIL = 640;
+  let looks = [];
+  const pending = new Map();
+  const thumbs = new Map();
+  let photoImg = null, work = null;
+
+  const slug = s => (s || "look").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "look";
+  const loadImage = file => new Promise((res, rej) => {
+    const url = URL.createObjectURL(file); const im = new Image();
+    im.onload = () => { URL.revokeObjectURL(url); res(im); }; im.onerror = () => rej(new Error("Could not read that image.")); im.src = url;
+  });
+  const toBlob = (canvas, type, q) => new Promise(res => canvas.toBlob(b => res(b), type, q));
+  function scaled(img, max) {
+    const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement("canvas"); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    c.getContext("2d", { willReadFrequently: true }).drawImage(img, 0, 0, c.width, c.height); return c;
+  }
+  function removeBackground(src, tol) {
+    const c = document.createElement("canvas"); c.width = src.width; c.height = src.height;
+    const ctx = c.getContext("2d", { willReadFrequently: true }); ctx.drawImage(src, 0, 0);
+    const w = c.width, h = c.height, im = ctx.getImageData(0, 0, w, h), d = im.data;
+    const t = Math.max(2, Math.round(Math.min(w, h) * .01)), R = [], G = [], B = [];
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      if (x < t || y < t || x >= w - t || y >= h - t) { const i = (y * w + x) * 4; R.push(d[i]); G.push(d[i + 1]); B.push(d[i + 2]); }
+    }
+    const med = a => a.sort((p, q) => p - q)[a.length >> 1]; const br = med(R), bg = med(G), bb = med(B);
+    const lim = (tol * 1.732) ** 2;
+    const isBg = p => { const i = p * 4; if (d[i + 3] < 16) return true; const dr = d[i] - br, dg = d[i + 1] - bg, db = d[i + 2] - bb; return dr * dr + dg * dg + db * db <= lim; };
+    const bgMask = new Uint8Array(w * h), stack = new Int32Array(w * h); let sp = 0;
+    const push = p => { if (!bgMask[p] && isBg(p)) { bgMask[p] = 1; stack[sp++] = p; } };
+    for (let x = 0; x < w; x++) { push(x); push((h - 1) * w + x); }
+    for (let y = 0; y < h; y++) { push(y * w); push(y * w + w - 1); }
+    while (sp) {
+      const p = stack[--sp], x = p % w;
+      if (x > 0) push(p - 1); if (x < w - 1) push(p + 1); if (p >= w) push(p - w); if (p < w * (h - 1)) push(p + w);
+    }
+    const lab = new Int32Array(w * h); let best = 0, bestN = 0, cur = 0;
+    for (let s = 0; s < w * h; s++) {
+      if (bgMask[s] || lab[s]) continue; cur++; let n = 0; sp = 0; stack[sp++] = s; lab[s] = cur;
+      while (sp) { const p = stack[--sp]; n++; const x = p % w;
+        const q = [x > 0 ? p - 1 : -1, x < w - 1 ? p + 1 : -1, p >= w ? p - w : -1, p < w * (h - 1) ? p + w : -1];
+        for (const z of q) if (z >= 0 && !bgMask[z] && !lab[z]) { lab[z] = cur; stack[sp++] = z; } }
+      if (n > bestN) { bestN = n; best = cur; }
+    }
+    for (let p = 0; p < w * h; p++) {
+      const fg = !bgMask[p] && lab[p] === best; let a = fg ? 255 : 0;
+      if (fg) { const x = p % w; if ((x > 0 && !(!bgMask[p - 1] && lab[p - 1] === best)) || (x < w - 1 && !(!bgMask[p + 1] && lab[p + 1] === best)) ||
+        (p >= w && !(!bgMask[p - w] && lab[p - w] === best)) || (p < w * (h - 1) && !(!bgMask[p + w] && lab[p + w] === best))) a = 170; }
+      d[p * 4 + 3] = a;
+    }
+    ctx.putImageData(im, 0, 0); return c;
+  }
+  function trim(c, pad = 6) {
+    const ctx = c.getContext("2d", { willReadFrequently: true }), w = c.width, h = c.height, d = ctx.getImageData(0, 0, w, h).data;
+    let x0 = w, y0 = h, x1 = 0, y1 = 0;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 12) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 <= x0 || y1 <= y0) return c;
+    x0 = Math.max(0, x0 - pad); y0 = Math.max(0, y0 - pad); x1 = Math.min(w - 1, x1 + pad); y1 = Math.min(h - 1, y1 + pad);
+    const o = document.createElement("canvas"); o.width = x1 - x0 + 1; o.height = y1 - y0 + 1;
+    o.getContext("2d").drawImage(c, x0, y0, o.width, o.height, 0, 0, o.width, o.height); return o;
+  }
+
+  async function refreshPreview() {
+    const box = $("preview");
+    if (!photoImg) { box.innerHTML = '<span class="hint">Preview appears here</span>'; work = null; return; }
+    const base = scaled(photoImg, MAX_FIG);
+    work = $("fRemove").checked ? trim(removeBackground(base, +$("fTol").value)) : base;
+    box.innerHTML = ""; box.append(work);
+  }
+  $("fTol").addEventListener("input", () => { $("tolOut").textContent = $("fTol").value; refreshPreview(); });
+  $("fRemove").addEventListener("change", refreshPreview);
+  $("fPhoto").addEventListener("change", async e => {
+    const f = e.target.files[0]; $("addBtn").disabled = true; photoImg = null;
+    if (!f) return refreshPreview();
+    try { photoImg = await loadImage(f); await refreshPreview(); $("addBtn").disabled = false; $("addMsg").textContent = ""; }
+    catch (err) { $("addMsg").textContent = err.message; $("addMsg").className = "msg err"; }
+  });
+
+  $("addForm").addEventListener("submit", async e => {
+    e.preventDefault(); const msg = $("addMsg"); msg.className = "msg";
+    const name = $("fName").value.trim(), price = Number($("fPrice").value);
+    if (!name || !(price >= 0) || $("fPrice").value === "" || !work) { msg.className = "msg err"; msg.textContent = "Please add a name, a price and a garment photo."; return; }
+    const file = `${slug(name)}-${Date.now().toString(36)}`;
+    const figName = `${file}.webp`, detName = `${file}-detail.webp`;
+    const figBlob = await toBlob(work, "image/webp", .86);
+    const detSrc = $("fDetail").files[0] ? await loadImage($("fDetail").files[0]) : photoImg;
+    const detBlob = await toBlob(scaled(detSrc, MAX_DETAIL), "image/webp", .84);
+    pending.set(figName, figBlob); pending.set(detName, detBlob);
+    thumbs.set(figName, URL.createObjectURL(figBlob)); thumbs.set(detName, URL.createObjectURL(detBlob));
+    const nextId = Math.max(100, ...looks.map(l => Number(l.product && l.product.id) || 0)) + 1;
+    looks.push({
+      id: file, figure: `images/lookbook/${figName}`, w: work.width, h: work.height,
+      alt: $("fAlt").value.trim() || name,
+      caption: $("fCaption").value.trim() || name,
+      product: { id: nextId, name, price, image: `images/lookbook/${figName}` },
+      detail: { image: `images/lookbook/${detName}`, alt: `Close-up of ${name}.`, label: "Detail", text: $("fText").value.trim() }
+    });
+    $("addForm").reset(); $("tolOut").textContent = "36"; photoImg = null; work = null; $("addBtn").disabled = true; refreshPreview();
+    msg.textContent = `Added “${name}”. Click Publish carousel changes below to save.`; render();
+  });
+
+  function thumbFor(look) { const f = look.figure.split("/").pop(); return thumbs.get(f) || look.figure; }
+  function render() {
+    $("count").textContent = looks.length;
+    const list = $("list"); list.innerHTML = "";
+    looks.forEach((look, i) => {
+      const item = document.createElement("div"); item.className = "item";
+      const img = new Image(); img.src = thumbFor(look); img.alt = "";
+      const f = document.createElement("div"); f.className = "fields";
+      const mk = (val, type, label, on) => { const inp = document.createElement("input"); inp.type = type; inp.value = val; inp.setAttribute("aria-label", label); inp.addEventListener("input", () => on(inp.value)); return inp; };
+      f.append(
+        mk(look.product.name, "text", "Name", v => { look.product.name = v; }),
+        mk(look.product.price, "number", "Price in rupees", v => { look.product.price = Number(v) || 0; }),
+        mk(look.caption, "text", "Caption", v => { look.caption = v; })
+      );
+      const acts = document.createElement("div"); acts.className = "acts";
+      const btn = (t, label, fn, dis) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.setAttribute("aria-label", label); b.disabled = !!dis; b.addEventListener("click", fn); return b; };
+      acts.append(
+        btn("↑", "Move earlier", () => { [looks[i - 1], looks[i]] = [looks[i], looks[i - 1]]; render(); }, i === 0),
+        btn("↓", "Move later", () => { [looks[i + 1], looks[i]] = [looks[i], looks[i + 1]]; render(); }, i === looks.length - 1),
+        btn("✕", `Delete ${look.product.name}`, () => {
+          if (!confirm(`Delete “${look.product.name}” from the carousel?`)) return;
+          [look.figure, look.product.image, look.detail && look.detail.image].forEach(p => { if (p) pending.delete(p.split("/").pop()); });
+          looks.splice(i, 1); render();
+        })
+      );
+      item.append(img, f, acts); list.append(item);
+    });
+  }
+
+  const sb = typeof window.getEloraSupabase === "function" ? window.getEloraSupabase() : null;
+  let isAdmin = false, currentUser = null;
+
+  function resolveLookAsset(pathOrUrl) {
+    if (!pathOrUrl) return "";
+    if (/^https?:\/\//i.test(pathOrUrl) || pathOrUrl.startsWith("/")) return pathOrUrl;
+    const clean = pathOrUrl.replace(/^images\/lookbook\//i, "");
+    return `images/lookbook/${clean}`;
+  }
+
+  function rowToLook(row) {
+    const fig = resolveLookAsset(row.figure_path);
+    const det = resolveLookAsset(row.detail_path || row.figure_path);
+    return {
+      id: row.slug, figure: fig, w: Number(row.width) || 800, h: Number(row.height) || 1000,
+      alt: row.alt || row.product_name || row.slug, caption: row.caption || row.product_name || "",
+      product: { id: Number(row.product_id) || 0, name: row.product_name || "", price: Number(row.price) || 0, image: fig },
+      detail: { image: det, alt: row.detail_alt || `Close-up of ${row.product_name || row.slug}.`, label: "Detail", text: row.detail_text || "" }
+    };
+  }
+
+  async function loadLooksFromSupabase() {
+    if (!sb) return;
+    const { data, error } = await sb
+      .from("looks")
+      .select("slug, position, caption, alt, figure_path, width, height, product_id, product_name, price, detail_path, detail_alt, detail_text")
+      .order("position", { ascending: true });
+    if (!error && Array.isArray(data)) {
+      looks = data.map(rowToLook);
+      render();
+    }
+  }
+
+  $("publishBtn").addEventListener("click", async () => {
+    const msg = $("exMsg"); msg.className = "msg";
+    if (!sb || !isAdmin) { msg.className = "msg err"; msg.textContent = "Sign in as admin first."; return; }
+    msg.textContent = "Uploading images and saving carousel…";
+    $("publishBtn").disabled = true;
+    try {
+      const uploadedUrls = new Map();
+      let savedImages = 0;
+      for (const [fileName, blob] of pending.entries()) {
+        const storagePath = `items/${fileName}`;
+        const { error: upErr } = await sb.storage.from("lookbook").upload(storagePath, blob, { contentType: blob.type || "image/webp", upsert: true });
+        if (upErr) throw upErr;
+        const { data: pub } = sb.storage.from("lookbook").getPublicUrl(storagePath);
+        if (pub?.publicUrl) { uploadedUrls.set(fileName, pub.publicUrl); savedImages += 1; }
+      }
+      const updatedLooks = looks.map(look => {
+        const copy = JSON.parse(JSON.stringify(look));
+        const figName = (copy.figure || "").split("/").pop();
+        if (uploadedUrls.has(figName)) { copy.figure = uploadedUrls.get(figName); if (copy.product) copy.product.image = uploadedUrls.get(figName); }
+        const detName = (copy.detail?.image || "").split("/").pop();
+        if (copy.detail && uploadedUrls.has(detName)) copy.detail.image = uploadedUrls.get(detName);
+        return copy;
+      });
+      const rows = updatedLooks.map((item, idx) => {
+        const figRaw = item.product?.image || item.figure || "";
+        const detRaw = item.detail?.image || figRaw;
+        return {
+          slug: item.id || `look-${idx + 1}`, position: idx, caption: item.caption || "",
+          alt: item.alt || item.product?.name || "",
+          figure_path: /^https?:\/\//i.test(figRaw) ? figRaw : figRaw.replace(/^images\/lookbook\//i, ""),
+          width: Number(item.w) || 800, height: Number(item.h) || 1000,
+          product_id: Number(item.product?.id) || (idx + 1), product_name: item.product?.name || "",
+          price: Number(item.product?.price) || 0,
+          detail_path: /^https?:\/\//i.test(detRaw) ? detRaw : detRaw.replace(/^images\/lookbook\//i, ""),
+          detail_alt: item.detail?.alt || "", detail_text: item.detail?.text || ""
+        };
+      });
+      const keepSlugs = rows.map(r => r.slug);
+      const { data: existingRows } = await sb.from("looks").select("slug");
+      const toDelete = (existingRows || []).map(r => r.slug).filter(s => !keepSlugs.includes(s));
+      if (toDelete.length) { const { error: delErr } = await sb.from("looks").delete().in("slug", toDelete); if (delErr) throw delErr; }
+      if (rows.length) { const { error: upsErr } = await sb.from("looks").upsert(rows, { onConflict: "slug" }); if (upsErr) throw upsErr; }
+      looks = updatedLooks; pending.clear(); render();
+      msg.textContent = `Published ${looks.length} carousel slide(s) (${savedImages} new image(s) uploaded).`;
+    } catch (e) {
+      msg.className = "msg err"; msg.textContent = e.message || "Could not publish carousel.";
+    } finally {
+      $("publishBtn").disabled = !isAdmin;
+    }
+  });
+
+  async function verifyAdmin(authUser) {
+    isAdmin = false; currentUser = authUser || null;
+    if (!authUser || !sb) return false;
+    const { data, error } = await sb.from("profiles").select("is_admin, role").eq("id", authUser.id).maybeSingle();
+    if (error) return false;
+    isAdmin = Boolean(data?.is_admin) || data?.role === "admin";
+    return isAdmin;
+  }
+
+  function syncLogin() {
+    if (!sb) return;
+    $("publishBtn").disabled = !isAdmin;
+    $("loginRow").hidden = !!currentUser;
+    $("logoutBtn").hidden = !currentUser;
+    $("srvMsg").className = "msg";
+    $("srvMsg").textContent = isAdmin
+      ? `Signed in as admin (${currentUser.email}).`
+      : currentUser ? "Signed in, but this account is not an admin." : "Sign in with your Supabase admin email and password.";
+  }
+
+  $("loginBtn").addEventListener("click", async () => {
+    const msg = $("srvMsg"); msg.className = "msg";
+    try { const { error } = await sb.auth.signInWithPassword({ email: $("fEmail").value.trim(), password: $("fPass").value }); if (error) throw error; }
+    catch (e) { msg.className = "msg err"; msg.textContent = e.message || "Sign in failed."; }
+  });
+  $("logoutBtn").addEventListener("click", async () => { if (sb) await sb.auth.signOut(); });
+
+  (async () => {
+    if (!sb) return;
+    const { data: { session } } = await sb.auth.getSession();
+    await verifyAdmin(session?.user || null);
+    syncLogin();
+    await loadLooksFromSupabase();
+    sb.auth.onAuthStateChange(async (_e, nextSession) => {
+      await verifyAdmin(nextSession?.user || null);
+      syncLogin();
+      if (isAdmin) await loadLooksFromSupabase();
+    });
+  })();
+})();
+</script>
+</body>
+</html>

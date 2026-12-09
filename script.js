@@ -66,14 +66,31 @@ const toast = document.getElementById("toast");
 
 document.getElementById("year").textContent = new Date().getFullYear();
 
+let activeCategory = "all";
+let searchQuery = "";
+
 function renderProducts() {
-  productGrid.innerHTML = products.map(product => `
+  const q = searchQuery.trim().toLowerCase();
+  const filtered = products.filter(product => {
+    const cat = String(product.category || "").trim().toLowerCase();
+    const matchesCategory = activeCategory === "all" || cat === activeCategory || cat.includes(activeCategory);
+    const hay = `${product.name || ""} ${product.category || ""} ${product.tag || ""}`.toLowerCase();
+    const matchesSearch = !q || hay.includes(q);
+    return matchesCategory && matchesSearch;
+  });
+
+  if (!filtered.length) {
+    productGrid.innerHTML = `<p class="empty-cart" style="grid-column:1/-1;text-align:center;padding:32px 0">No matching clothes found.</p>`;
+    return;
+  }
+
+  productGrid.innerHTML = filtered.map(product => `
     <article class="product-card">
       <div class="product-image">
         <img src="${product.image}" alt="${product.name}" loading="lazy">
         <span class="product-tag">${product.tag}</span>
         <button class="add-button" data-add="${product.id}">
-          ADD TO BAG &nbsp; +
+          ADD TO BAG   +
         </button>
       </div>
       <div class="product-info">
@@ -86,6 +103,21 @@ function renderProducts() {
     </article>
   `).join("");
 }
+
+document.getElementById("productSearch")?.addEventListener("input", e => {
+  searchQuery = e.target.value || "";
+  renderProducts();
+});
+
+document.getElementById("categoryFilters")?.addEventListener("click", e => {
+  const btn = e.target.closest("[data-category]");
+  if (!btn) return;
+  activeCategory = btn.dataset.category || "all";
+  document.querySelectorAll("#categoryFilters .cat-btn").forEach(b => {
+    b.classList.toggle("is-active", b === btn);
+  });
+  renderProducts();
+});
 
 function showToast(message) {
   toast.textContent = message;
