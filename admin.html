@@ -25,7 +25,7 @@
   section { background:#fbf8f3; border:1px solid var(--line); padding:26px; }
   .step { font-size:.62rem; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); margin:0 0 6px; }
   label { display:grid; gap:6px; font-size:.78rem; margin-bottom:14px; }
-  input[type=text], input[type=number], textarea { width:100%; padding:11px 12px; border:1px solid var(--line); background:rgba(246,240,232,.6); font:inherit; color:var(--ink); border-radius:0; }
+  input[type=text], input[type=number], input[type=password], textarea { width:100%; padding:11px 12px; border:1px solid var(--line); background:rgba(246,240,232,.6); font:inherit; color:var(--ink); border-radius:0; }
   input:focus, textarea:focus, button:focus-visible { outline:2px solid var(--green); outline-offset:2px; }
   input[type=file] { font:inherit; font-size:.8rem; }
   .row { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
@@ -77,8 +77,8 @@
     <div id="serverBox" hidden>
       <p class="msg" id="srvMsg" style="margin-top:0">Connected to your website server. Sign in as admin to publish changes.</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap;max-width:640px" id="loginRow">
-        <input type="text" id="fEmail" placeholder="Admin email" autocomplete="username" aria-label="Admin email" style="flex:1;min-width:180px;padding:11px 12px;border:1px solid var(--line);background:rgba(246,240,232,.6);font:inherit">
-        <input type="password" id="fPass" placeholder="Password" autocomplete="current-password" aria-label="Password" style="flex:1;min-width:160px;padding:11px 12px;border:1px solid var(--line);background:rgba(246,240,232,.6);font:inherit">
+        <input type="text" id="fEmail" placeholder="Admin email" autocomplete="username" aria-label="Admin email" style="flex:1;min-width:180px">
+        <input type="password" id="fPass" placeholder="Password" autocomplete="current-password" aria-label="Password" style="flex:1;min-width:160px">
         <button class="btn" id="loginBtn" type="button">Sign in</button>
       </div>
       <button class="btn light" id="logoutBtn" type="button" hidden>Sign out</button>
@@ -153,6 +153,7 @@
     <p class="msg" id="exMsg" role="status"></p>
     <p class="hint">Removed a look? Its image file stays in the folder; delete it by hand if you like. The shop's bag uses the name and price shown here.</p>
   </section>
+
   <section id="custSection" hidden>
     <p class="step">Admin</p>
     <h2>Registered customers <span id="custCount" class="tag">0</span></h2>
@@ -161,6 +162,38 @@
     <p class="msg" id="custMsg" role="status"></p>
     <button class="btn light" id="custCsv" type="button">Download list (CSV)</button>
   </section>
+
+  <section id="shopProductsCard">
+    <p class="step">SHOP GRID</p>
+    <h2>Shop products <span id="prodCount" class="tag">0</span></h2>
+    <p class="hint" style="margin-top:0">Add, edit, reorder, or remove items shown in the main shop grid below the lookbook.</p>
+
+    <div class="row" style="margin-top:12px">
+      <label>Photo
+        <input type="file" id="prodFile" accept="image/*">
+      </label>
+      <label>Item name
+        <input type="text" id="prodName" placeholder="e.g. Floral Linen Shirt">
+      </label>
+      <label>Category / subtitle
+        <input type="text" id="prodCategory" placeholder="e.g. Hand embroidery">
+      </label>
+      <label>Price (INR ₹)
+        <input type="number" id="prodPrice" min="0" step="1" placeholder="1499">
+      </label>
+    </div>
+    <label>Badge tag
+      <input type="text" id="prodTag" placeholder="e.g. HAND EMBROIDERED">
+    </label>
+
+    <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
+      <button type="button" class="btn light" id="addProdBtn">Add to shop grid</button>
+      <button type="button" class="btn" id="saveProdsBtn" disabled>Save shop products</button>
+    </div>
+    <p class="msg" id="prodMsg" role="status"></p>
+
+    <div id="prodList" style="margin-top:16px;display:grid;gap:10px"></div>
+  </section>
 </main>
 
 <script>
@@ -168,12 +201,11 @@
   "use strict";
   const $ = id => document.getElementById(id);
   const MAX_FIG = 1000, MAX_DETAIL = 640;
-  let looks = [];                 // current list (same shape as looks.js)
-  const pending = new Map();      // filename -> Blob for images that are new in this session
-  const thumbs = new Map();       // filename -> object URL for preview of new images
+  let looks = [];
+  const pending = new Map();
+  const thumbs = new Map();
   let photoImg = null, work = null;
 
-  /* ---------- helpers ---------- */
   const slug = s => (s || "look").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "look";
   const loadImage = file => new Promise((res, rej) => {
     const url = URL.createObjectURL(file); const im = new Image();
@@ -186,12 +218,10 @@
     c.getContext("2d", { willReadFrequently: true }).drawImage(img, 0, 0, c.width, c.height); return c;
   }
 
-  /* ---------- background removal (flood fill from the edges) ---------- */
   function removeBackground(src, tol) {
     const c = document.createElement("canvas"); c.width = src.width; c.height = src.height;
     const ctx = c.getContext("2d", { willReadFrequently: true }); ctx.drawImage(src, 0, 0);
     const w = c.width, h = c.height, im = ctx.getImageData(0, 0, w, h), d = im.data;
-    // background colour = median colour of the outer border
     const t = Math.max(2, Math.round(Math.min(w, h) * .01)), R = [], G = [], B = [];
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       if (x < t || y < t || x >= w - t || y >= h - t) { const i = (y * w + x) * 4; R.push(d[i]); G.push(d[i + 1]); B.push(d[i + 2]); }
@@ -207,7 +237,6 @@
       const p = stack[--sp], x = p % w;
       if (x > 0) push(p - 1); if (x < w - 1) push(p + 1); if (p >= w) push(p - w); if (p < w * (h - 1)) push(p + w);
     }
-    // keep only the biggest foreground piece (drops stray specks)
     const lab = new Int32Array(w * h); let best = 0, bestN = 0, cur = 0;
     for (let s = 0; s < w * h; s++) {
       if (bgMask[s] || lab[s]) continue; cur++; let n = 0; sp = 0; stack[sp++] = s; lab[s] = cur;
@@ -234,7 +263,6 @@
     o.getContext("2d").drawImage(c, x0, y0, o.width, o.height, 0, 0, o.width, o.height); return o;
   }
 
-  /* ---------- preview ---------- */
   async function refreshPreview() {
     const box = $("preview");
     if (!photoImg) { box.innerHTML = '<span class="hint">Preview appears here</span>'; work = null; return; }
@@ -251,7 +279,6 @@
     catch (err) { $("addMsg").textContent = err.message; $("addMsg").className = "msg err"; }
   });
 
-  /* ---------- add ---------- */
   $("addForm").addEventListener("submit", async e => {
     e.preventDefault(); const msg = $("addMsg"); msg.className = "msg";
     const name = $("fName").value.trim(), price = Number($("fPrice").value);
@@ -275,7 +302,6 @@
     msg.textContent = `Added “${name}”. Scroll down to save.`; render();
   });
 
-  /* ---------- list ---------- */
   function thumbFor(look) { const f = look.figure.split("/").pop(); return thumbs.get(f) || look.figure; }
   function render() {
     $("count").textContent = looks.length;
@@ -305,7 +331,6 @@
     });
   }
 
-  /* ---------- open existing looks.js ---------- */
   $("openFile").addEventListener("change", async e => {
     const f = e.target.files[0]; if (!f) return; const msg = $("openMsg"); msg.className = "msg";
     try {
@@ -318,7 +343,6 @@
     } catch (err) { msg.className = "msg err"; msg.textContent = err.message; }
   });
 
-  /* ---------- export ---------- */
   function download(name, blob) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
   function buildLooksJs() {
     const ms = Math.round((Number($("fAuto").value) || 0) * 1000);
@@ -335,102 +359,12 @@
     $("exMsg").textContent = `Downloaded ${names.length} image files. If your browser asked, allow multiple downloads.`;
   });
 
-  /* ---------- supabase mode: admin sign-in & customers ---------- */
   const sb = typeof window.getEloraSupabase === "function" ? window.getEloraSupabase() : null;
   let isAdmin = false, customers = [], currentUser = null;
+  let shopProducts = [];
+  const pendingProdFiles = new Map();
 
-  async function verifyAdmin(authUser) {
-    isAdmin = false;
-    currentUser = authUser || null;
-    if (!authUser || !sb) return false;
-    const { data, error } = await sb
-      .from("profiles")
-      .select("is_admin, role")
-      .eq("id", authUser.id)
-      .maybeSingle();
-    if (error) {
-      console.error("Admin check error:", error.message);
-      return false;
-    }
-    isAdmin = Boolean(data?.is_admin) || data?.role === "admin";
-    return isAdmin;
-  }
-
-  function syncLogin() {
-    if (!sb) return;
-    $("publishBtn").disabled = !isAdmin;
-    $("custSection").hidden = !isAdmin;
-    $("loginRow").hidden = !!currentUser;
-    $("logoutBtn").hidden = !currentUser;
-    $("srvMsg").className = "msg";
-    $("srvMsg").textContent = isAdmin
-      ? `Signed in as admin (${currentUser.email}). You can manage customers and export/download looks.`
-      : currentUser
-        ? "You are signed in, but this account does not have admin access."
-        : "Sign in with your Supabase admin email and password.";
-    if (isAdmin) loadCustomers();
-    else { customers = []; renderCustomers(); }
-  }
-
-  async function initSupabaseAdmin() {
-    if (!sb) return;
-    $("serverBox").hidden = false;
-    $("serverHow").hidden = false;
-    $("offlineBox").hidden = true;
-    $("offlineHow").hidden = true;
-
-    const { data: { session } } = await sb.auth.getSession();
-    await verifyAdmin(session?.user || null);
-    syncLogin();
-    await loadLooksFromSupabase();
-
-    sb.auth.onAuthStateChange(async (_event, nextSession) => {
-      await verifyAdmin(nextSession?.user || null);
-      syncLogin();
-    });
-  }
-
-  $("loginBtn").addEventListener("click", async () => {
-    const msg = $("srvMsg");
-    msg.className = "msg";
-    if (!sb) {
-      msg.className = "msg err";
-      msg.textContent = "Supabase is not configured in supabase-config.js.";
-      return;
-    }
-    try {
-      const { data, error } = await sb.auth.signInWithPassword({
-        email: $("fEmail").value.trim().toLowerCase(),
-        password: $("fPass").value
-      });
-      if (error) throw error;
-      const ok = await verifyAdmin(data.user);
-      if (!ok) {
-        await sb.auth.signOut();
-        throw new Error("This account is not marked as admin in public.profiles.");
-      }
-      $("fPass").value = "";
-      syncLogin();
-    } catch (e) {
-      msg.className = "msg err";
-      msg.textContent = e.message;
-    }
-  });
-
-  $("fPass").addEventListener("keydown", e => {
-    if (e.key === "Enter") { e.preventDefault(); $("loginBtn").click(); }
-  });
-
-  $("logoutBtn").addEventListener("click", async () => {
-    try { if (sb) await sb.auth.signOut(); } catch { /* ignore */ }
-    isAdmin = false;
-    currentUser = null;
-    customers = [];
-    syncLogin();
-    renderCustomers();
-  });
-
- function resolveLookAsset(pathOrUrl) {
+  function resolveLookAsset(pathOrUrl) {
     if (!pathOrUrl) return "";
     if (/^https?:\/\//i.test(pathOrUrl) || pathOrUrl.startsWith("/")) return pathOrUrl;
     const clean = pathOrUrl.replace(/^images\/lookbook\//i, "");
@@ -468,7 +402,6 @@
       .from("looks")
       .select("slug, position, caption, alt, figure_path, width, height, product_id, product_name, price, detail_path, detail_alt, detail_text")
       .order("position", { ascending: true });
-
     if (!error && Array.isArray(data) && data.length) {
       looks = data.map(rowToLook);
       render();
@@ -566,48 +499,278 @@
     }
   });
 
-  /* ---------- customers ---------- */
-  async function loadCustomers() {
-    if (!sb || !isAdmin) return;
-    try {
-      const { data, error } = await sb
-        .from("profiles")
-        .select("id, name, phone, place, email, role, is_admin, created_at")
-        .order("created_at", { ascending: false });
-      if (error) throw error;
-      customers = (data || []).map(row => ({
-        id: row.id,
-        name: row.name || "",
-        phone: row.phone || "",
-        place: row.place || "",
-        email: row.email || "",
-        createdAt: row.created_at || ""
-      }));
-      renderCustomers();
-    } catch (e) {
-      $("custMsg").className = "msg err";
-      $("custMsg").textContent = e.message || "Could not load profiles.";
+  function escAttr(v) {
+    return String(v || "").replace(/&/g, "&").replace(/"/g, """).replace(/</g, "<");
+  }
+
+  function renderShopProductsAdmin() {
+    const list = $("prodList");
+    const count = $("prodCount");
+    if (!list) return;
+    if (count) count.textContent = shopProducts.length;
+    list.innerHTML = shopProducts.map((p, idx) => `
+      <div class="item">
+        <img src="${escAttr(p.image_path)}" alt="">
+        <div class="fields" style="grid-template-columns:2fr 1fr 1.5fr 1.5fr">
+          <input type="text" data-pfield="name" data-pidx="${idx}" value="${escAttr(p.name)}" placeholder="Name" aria-label="Product name">
+          <input type="number" data-pfield="price" data-pidx="${idx}" value="${p.price || 0}" placeholder="Price" aria-label="Product price">
+          <input type="text" data-pfield="category" data-pidx="${idx}" value="${escAttr(p.category)}" placeholder="Category" aria-label="Product category">
+          <input type="text" data-pfield="tag" data-pidx="${idx}" value="${escAttr(p.tag)}" placeholder="Tag" aria-label="Product tag">
+        </div>
+        <div class="acts">
+          <button type="button" data-pmove="-1" data-pidx="${idx}" ${idx === 0 ? "disabled" : ""}>↑</button>
+          <button type="button" data-pmove="1" data-pidx="${idx}" ${idx === shopProducts.length - 1 ? "disabled" : ""}>↓</button>
+          <button type="button" data-pdel="${idx}">✕</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  async function loadProductsFromSupabase() {
+    if (!sb) return;
+    const { data, error } = await sb
+      .from("products")
+      .select("id, position, name, category, price, tag, image_path")
+      .order("position", { ascending: true });
+    if (!error && Array.isArray(data)) {
+      shopProducts = data;
+      renderShopProductsAdmin();
     }
   }
 
+  $("prodList")?.addEventListener("input", e => {
+    const idx = Number(e.target.dataset.pidx);
+    const field = e.target.dataset.pfield;
+    if (!Number.isNaN(idx) && field && shopProducts[idx]) {
+      shopProducts[idx][field] = field === "price" ? Number(e.target.value) || 0 : e.target.value;
+    }
+  });
+
+  $("prodList")?.addEventListener("click", e => {
+    const del = e.target.dataset.pdel;
+    if (del !== undefined) {
+      shopProducts.splice(Number(del), 1);
+      renderShopProductsAdmin();
+      return;
+    }
+    const move = e.target.dataset.pmove;
+    if (move !== undefined) {
+      const idx = Number(e.target.dataset.pidx);
+      const next = idx + Number(move);
+      if (next >= 0 && next < shopProducts.length) {
+        [shopProducts[idx], shopProducts[next]] = [shopProducts[next], shopProducts[idx]];
+        renderShopProductsAdmin();
+      }
+    }
+  });
+
+  $("addProdBtn")?.addEventListener("click", () => {
+    const msg = $("prodMsg");
+    msg.className = "msg";
+    const file = $("prodFile")?.files?.[0];
+    const name = $("prodName")?.value.trim();
+    const category = $("prodCategory")?.value.trim() || "Handcrafted";
+    const price = Number($("prodPrice")?.value);
+    const tag = $("prodTag")?.value.trim() || "MADE WITH CARE";
+
+    if (!file || !name || !(price >= 0) || $("prodPrice").value === "") {
+      msg.className = "msg err";
+      msg.textContent = "Choose a photo, enter an item name, and enter a price.";
+      return;
+    }
+
+    const cleanName = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+    const previewUrl = URL.createObjectURL(file);
+    pendingProdFiles.set(previewUrl, { fileName: cleanName, file });
+
+    shopProducts.push({ position: shopProducts.length, name, category, price, tag, image_path: previewUrl });
+    renderShopProductsAdmin();
+
+    $("prodFile").value = "";
+    $("prodName").value = "";
+    $("prodCategory").value = "";
+    $("prodPrice").value = "";
+    $("prodTag").value = "";
+    msg.textContent = "Added to list. Click Save shop products to publish to the website.";
+  });
+
+  $("saveProdsBtn")?.addEventListener("click", async () => {
+    const msg = $("prodMsg");
+    msg.className = "msg";
+    if (!sb || !isAdmin) {
+      msg.className = "msg err";
+      msg.textContent = "Sign in as admin first.";
+      return;
+    }
+
+    msg.textContent = "Uploading photos and saving shop products…";
+    $("saveProdsBtn").disabled = true;
+
+    try {
+      for (const item of shopProducts) {
+        if (pendingProdFiles.has(item.image_path)) {
+          const { fileName, file } = pendingProdFiles.get(item.image_path);
+          const storagePath = `products/${fileName}`;
+          const { error: upErr } = await sb.storage
+            .from("lookbook")
+            .upload(storagePath, file, { contentType: file.type || "image/jpeg", upsert: true });
+          if (upErr) throw upErr;
+
+          const { data: pub } = sb.storage.from("lookbook").getPublicUrl(storagePath);
+          pendingProdFiles.delete(item.image_path);
+          item.image_path = pub.publicUrl;
+        }
+      }
+
+      const { error: delErr } = await sb.from("products").delete().neq("id", 0);
+      if (delErr) throw delErr;
+
+      if (shopProducts.length) {
+        const rows = shopProducts.map((p, idx) => ({
+          position: idx,
+          name: p.name,
+          category: p.category || "Handcrafted",
+          price: Number(p.price) || 0,
+          tag: p.tag || "MADE WITH CARE",
+          image_path: p.image_path
+        }));
+        const { error: insErr } = await sb.from("products").insert(rows);
+        if (insErr) throw insErr;
+      }
+
+      await loadProductsFromSupabase();
+      msg.textContent = `Saved ${shopProducts.length} shop product(s) to the live website!`;
+    } catch (e) {
+      msg.className = "msg err";
+      msg.textContent = e.message || "Could not save shop products.";
+    } finally {
+      $("saveProdsBtn").disabled = !isAdmin;
+    }
+  });
+
   function renderCustomers() {
-    const q = $("custSearch").value.trim().toLowerCase(), list = $("custList");
-    $("custCount").textContent = customers.length; list.innerHTML = "";
-    const rows = customers.filter(c => [c.name, c.phone, c.place, c.email].join(" ").toLowerCase().includes(q));
-    if (!rows.length) { const p = document.createElement("p"); p.className = "hint"; p.textContent = customers.length ? "No customers match your search." : "No customers have signed up yet."; list.append(p); return; }
-    rows.forEach(c => {
-      const row = document.createElement("div"); row.className = "cust";
-      const cell = (t, sub) => { const sp = document.createElement("span"); sp.textContent = t; if (sub) { const sm = document.createElement("small"); sm.textContent = sub; sp.append(sm); } return sp; };
-      const date = c.createdAt ? new Date(c.createdAt).toLocaleDateString() : "";
-      row.append(cell(c.name, `Joined ${date}`), cell(c.phone), cell(c.place), cell(c.email)); list.append(row);
+    const list = $("custList");
+    const count = $("custCount");
+    if (!list || !count) return;
+    const q = ($("custSearch")?.value || "").trim().toLowerCase();
+    const filtered = customers.filter(c => {
+      if (!q) return true;
+      return [c.full_name, c.phone, c.place, c.email].some(v => String(v || "").toLowerCase().includes(q));
+    });
+    count.textContent = filtered.length;
+    if (!filtered.length) {
+      list.innerHTML = '<p class="hint">No matching customers found.</p>';
+      return;
+    }
+    list.innerHTML = filtered.map(c => `
+      <div class="cust">
+        <span><strong>${escAttr(c.full_name || "Customer")}</strong><small>${c.created_at ? new Date(c.created_at).toLocaleDateString() : ""}</small></span>
+        <span>${escAttr(c.phone || "—")}</span>
+        <span>${escAttr(c.place || "—")}</span>
+        <span>${escAttr(c.email || "—")}</span>
+        <span>${c.is_admin || c.role === "admin" ? '<span class="tag">Admin</span>' : ""}</span>
+      </div>
+    `).join("");
+  }
+
+  async function loadCustomers() {
+    if (!sb || !isAdmin) return;
+    const { data, error } = await sb
+      .from("profiles")
+      .select("id, full_name, phone, place, email, is_admin, role, created_at")
+      .order("created_at", { ascending: false });
+    if (error) {
+      $("custMsg").className = "msg err";
+      $("custMsg").textContent = error.message;
+      return;
+    }
+    customers = data || [];
+    renderCustomers();
+  }
+
+  $("custSearch")?.addEventListener("input", renderCustomers);
+  $("custCsv")?.addEventListener("click", () => {
+    const rows = [["Name", "Phone", "Place", "Email", "Joined"]];
+    customers.forEach(c => rows.push([c.full_name || "", c.phone || "", c.place || "", c.email || "", c.created_at || ""]));
+    const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+    download("elora-customers.csv", new Blob([csv], { type: "text/csv" }));
+  });
+
+  async function verifyAdmin(authUser) {
+    isAdmin = false;
+    currentUser = authUser || null;
+    if (!authUser || !sb) return false;
+    const { data, error } = await sb
+      .from("profiles")
+      .select("is_admin, role")
+      .eq("id", authUser.id)
+      .maybeSingle();
+    if (error) {
+      console.error("Admin check error:", error.message);
+      return false;
+    }
+    isAdmin = Boolean(data?.is_admin) || data?.role === "admin";
+    return isAdmin;
+  }
+
+  function syncLogin() {
+    if (!sb) return;
+    $("publishBtn").disabled = !isAdmin;
+    $("saveProdsBtn").disabled = !isAdmin;
+    $("custSection").hidden = !isAdmin;
+    $("loginRow").hidden = !!currentUser;
+    $("logoutBtn").hidden = !currentUser;
+    $("srvMsg").className = "msg";
+    $("srvMsg").textContent = isAdmin
+      ? `Signed in as admin (${currentUser.email}). You can manage looks, shop products, and customers.`
+      : currentUser
+        ? "You are signed in, but this account does not have admin access."
+        : "Sign in with your Supabase admin email and password.";
+    if (isAdmin) loadCustomers();
+    else { customers = []; renderCustomers(); }
+  }
+
+  async function initSupabaseAdmin() {
+    if (!sb) return;
+    $("serverBox").hidden = false;
+    $("serverHow").hidden = false;
+    $("offlineBox").hidden = true;
+    $("offlineHow").hidden = true;
+
+    const { data: { session } } = await sb.auth.getSession();
+    await verifyAdmin(session?.user || null);
+    syncLogin();
+    await Promise.all([loadLooksFromSupabase(), loadProductsFromSupabase()]);
+
+    sb.auth.onAuthStateChange(async (_event, nextSession) => {
+      await verifyAdmin(nextSession?.user || null);
+      syncLogin();
+      if (isAdmin) await Promise.all([loadLooksFromSupabase(), loadProductsFromSupabase()]);
     });
   }
-  $("custSearch").addEventListener("input", renderCustomers);
-  $("custCsv").addEventListener("click", () => {
-    const safe = v => { let t = String(v ?? ""); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return `"${t.replace(/"/g, '""')}"`; };
-    const lines = [["Name", "Phone", "Place", "Email", "Joined"].map(safe).join(",")]
-      .concat(customers.map(c => [c.name, c.phone, c.place, c.email, c.createdAt || ""].map(safe).join(",")));
-    download("elora-customers.csv", new Blob(["\ufeff" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" }));
+
+  $("loginBtn").addEventListener("click", async () => {
+    const msg = $("srvMsg");
+    msg.className = "msg";
+    if (!sb) {
+      msg.className = "msg err";
+      msg.textContent = "Supabase is not configured in supabase-config.js.";
+      return;
+    }
+    try {
+      const { error } = await sb.auth.signInWithPassword({
+        email: $("fEmail").value.trim(),
+        password: $("fPass").value
+      });
+      if (error) throw error;
+    } catch (e) {
+      msg.className = "msg err";
+      msg.textContent = e.message || "Sign in failed.";
+    }
+  });
+
+  $("logoutBtn").addEventListener("click", async () => {
+    if (sb) await sb.auth.signOut();
   });
 
   render();
