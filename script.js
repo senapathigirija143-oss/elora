@@ -533,3 +533,27 @@ window.eloraCart = {
     showToast(`${product.name} added to your bag.`);
   }
 };
+
+(async () => {
+  if (typeof window.loadEloraStorefrontLooks !== "function") return;
+  const looks = await window.loadEloraStorefrontLooks();
+  if (!Array.isArray(looks) || !looks.length) return;
+
+  const existingIds = new Set(products.map(p => String(p.id)));
+  looks.forEach(look => {
+    const item = look && look.product;
+    if (!item || existingIds.has(String(item.id))) return;
+    existingIds.add(String(item.id));
+    products.push({
+      id: item.id,
+      name: item.name || look.caption || "Elora Piece",
+      category: "Lookbook edit",
+      price: Number(item.price) || 0,
+      tag: "NEW LOOK",
+      image: item.image || look.figure
+    });
+  });
+
+  renderProducts();
+  if (typeof ScrollTrigger !== "undefined") ScrollTrigger.refresh();
+})();

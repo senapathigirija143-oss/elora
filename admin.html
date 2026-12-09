@@ -382,6 +382,7 @@
     const { data: { session } } = await sb.auth.getSession();
     await verifyAdmin(session?.user || null);
     syncLogin();
+    await loadLooksFromSupabase();
 
     sb.auth.onAuthStateChange(async (_event, nextSession) => {
       await verifyAdmin(nextSession?.user || null);
@@ -429,9 +430,140 @@
     renderCustomers();
   });
 
-  $("publishBtn").addEventListener("click", () => {
-    $("exMsg").className = "msg";
-    $("exMsg").textContent = "On static Netlify hosting, use 'Download looks.js' and 'Download new images' below, then push with gup.";
+ function resolveLookAsset(pathOrUrl) {
+    if (!pathOrUrl) return "";
+    if (/^https?:\/\//i.test(pathOrUrl) || pathOrUrl.startsWith("/")) return pathOrUrl;
+    const clean = pathOrUrl.replace(/^images\/lookbook\//i, "");
+    return `images/lookbook/${clean}`;
+  }
+
+  function rowToLook(row) {
+    const fig = resolveLookAsset(row.figure_path);
+    const det = resolveLookAsset(row.detail_path || row.figure_path);
+    return {
+      id: row.slug,
+      figure: fig,
+      w: Number(row.width) || 800,
+      h: Number(row.height) || 1000,
+      alt: row.alt || row.product_name || row.slug,
+      caption: row.caption || row.product_name || "",
+      product: {
+        id: Number(row.product_id) || 0,
+        name: row.product_name || "",
+        price: Number(row.price) || 0,
+        image: fig
+      },
+      detail: {
+        image: det,
+        alt: row.detail_alt || `Close-up of ${row.product_name || row.slug}.`,
+        label: "Detail",
+        text: row.detail_text || ""
+      }
+    };
+  }
+
+  async function loadLooksFromSupabase() {
+    if (!sb) return;
+    const { data, error } = await sb
+      .from("looks")
+      .select("slug, position, caption, alt, figure_path, width, height, product_id, product_name, price, detail_path, detail_alt, detail_text")
+      .order("position", { ascending: true });
+
+    if (!error && Array.isArray(data) && data.length) {
+      looks = data.map(rowToLook);
+      render();
+    }
+  }
+
+  $("publishBtn").addEventListener("click", async () => {
+    const msg = $("exMsg");
+    msg.className = "msg";
+    if (!sb || !isAdmin) {
+      msg.className = "msg err";
+      msg.textContent = "Sign in as admin first.";
+      return;
+    }
+
+    msg.textContent = "Uploading images and saving looks…";
+    $("publishBtn").disabled = true;
+
+    try {
+      const uploadedUrls = new Map();
+      let savedImages = 0;
+
+      for (const [fileName, blob] of pending.entries()) {
+        const storagePath = `items/${fileName}`;
+        const { error: upErr } = await sb.storage
+          .from("lookbook")
+          .upload(storagePath, blob, { contentType: blob.type || "image/webp", upsert: true });
+        if (upErr) throw upErr;
+
+        const { data: pub } = sb.storage.from("lookbook").getPublicUrl(storagePath);
+        if (pub?.publicUrl) {
+          uploadedUrls.set(fileName, pub.publicUrl);
+          savedImages += 1;
+        }
+      }
+
+      const updatedLooks = looks.map(look => {
+        const copy = JSON.parse(JSON.stringify(look));
+        const figName = (copy.figure || "").split("/").pop();
+        if (uploadedUrls.has(figName)) {
+          copy.figure = uploadedUrls.get(figName);
+          if (copy.product) copy.product.image = uploadedUrls.get(figName);
+        }
+        const detName = (copy.detail?.image || "").split("/").pop();
+        if (copy.detail && uploadedUrls.has(detName)) {
+          copy.detail.image = uploadedUrls.get(detName);
+        }
+        return copy;
+      });
+
+      const rows = updatedLooks.map((item, idx) => {
+        const figRaw = item.product?.image || item.figure || "";
+        const detRaw = item.detail?.image || figRaw;
+        return {
+          slug: item.id || `look-${idx + 1}`,
+          position: idx,
+          caption: item.caption || "",
+          alt: item.alt || item.product?.name || "",
+          figure_path: /^https?:\/\//i.test(figRaw) ? figRaw : figRaw.replace(/^images\/lookbook\//i, ""),
+          width: Number(item.w) || 800,
+          height: Number(item.h) || 1000,
+          product_id: Number(item.product?.id) || (idx + 1),
+          product_name: item.product?.name || "",
+          price: Number(item.product?.price) || 0,
+          detail_path: /^https?:\/\//i.test(detRaw) ? detRaw : detRaw.replace(/^images\/lookbook\//i, ""),
+          detail_alt: item.detail?.alt || "",
+          detail_text: item.detail?.text || ""
+        };
+      });
+
+      const keepSlugs = rows.map(r => r.slug);
+      if (keepSlugs.length) {
+        const { data: existingRows } = await sb.from("looks").select("slug");
+        const toDelete = (existingRows || []).map(r => r.slug).filter(s => !keepSlugs.includes(s));
+        if (toDelete.length) {
+          const { error: delErr } = await sb.from("looks").delete().in("slug", toDelete);
+          if (delErr) throw delErr;
+        }
+        const { error: upsErr } = await sb.from("looks").upsert(rows, { onConflict: "slug" });
+        if (upsErr) throw upsErr;
+      } else {
+        const { error: delAllErr } = await sb.from("looks").delete().neq("slug", "");
+        if (delAllErr) throw delAllErr;
+      }
+
+      looks = updatedLooks;
+      pending.clear();
+      render();
+      msg.textContent = `Published ${looks.length} look(s) (${savedImages} new image(s) uploaded). Reload the shop to see it!`;
+    } catch (e) {
+      msg.className = "msg err";
+      msg.textContent = e.message || "Could not publish to Supabase.";
+    } finally {
+      $("publishBtn").disabled = !isAdmin;
+    }
   });
 
   /* ---------- customers ---------- */
