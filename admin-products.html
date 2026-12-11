@@ -38,9 +38,10 @@
   .list { display:grid; gap:12px; }
   .item { display:grid; grid-template-columns:76px 1fr auto; gap:14px; align-items:center; padding:12px; border:1px solid var(--line); background:var(--paper); }
   .item img { width:76px; height:88px; object-fit:cover; background:var(--paper-dark); }
-  .item .fields { display:grid; grid-template-columns:2fr 1fr 1.5fr 1.4fr; gap:10px; }
+  .item .fields { display:grid; grid-template-columns:2fr 1fr 1.6fr 1.3fr; gap:10px; }
   @media (max-width:800px){ .item { grid-template-columns:60px 1fr; } .item .fields { grid-template-columns:1fr; } .item .acts { grid-column:1/-1; } }
-  .item input { padding:8px 10px; font-size:.8rem; }
+  .item input, .item select { padding:8px 10px; font-size:.8rem; }
+  .cat-cell { display:grid; gap:6px; }
   .acts { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
   .acts button { min-width:34px; height:34px; border:1px solid var(--line); background:transparent; }
   .acts button:hover:not(:disabled) { background:var(--green); color:#fff; }
@@ -65,7 +66,7 @@
   <section>
     <p class="step">1. Admin Sign-In</p>
     <h2>Connect</h2>
-    <p class="msg" id="srvMsg" style="margin-top:0">Sign in with your Supabase admin account to add, update, or delete cloth items.</p>
+    <p class="msg" id="srvMsg" style="margin-top:0">Sign in with your Supabase admin account to load, edit, update, or delete cloth items.</p>
     <div style="display:flex;gap:10px;flex-wrap:wrap;max-width:640px" id="loginRow">
       <input type="text" id="fEmail" placeholder="Admin email" autocomplete="username" style="flex:1;min-width:180px">
       <input type="password" id="fPass" placeholder="Password" autocomplete="current-password" style="flex:1;min-width:160px">
@@ -85,11 +86,12 @@
         <input type="text" id="prodName" placeholder="e.g. Botanical Line Tee">
       </label>
       <label>Category
-        <input type="text" id="prodCategory" list="categoryPresets" placeholder="Custom Printed Shirts or Handcrafted Embroidery">
-        <datalist id="categoryPresets">
-          <option value="Custom Printed Shirts"></option>
-          <option value="Handcrafted Embroidery"></option>
-        </datalist>
+        <select id="prodCategorySelect">
+          <option value="Custom Printed Shirts">Custom Printed Shirts</option>
+          <option value="Handcrafted Embroidery">Handcrafted Embroidery</option>
+          <option value="__custom__">Other (type custom)</option>
+        </select>
+        <input type="text" id="prodCategoryCustom" placeholder="Type custom category" hidden style="margin-top:8px">
       </label>
       <label>Price (INR ₹)
         <input type="number" id="prodPrice" min="0" step="1" placeholder="1299">
@@ -105,7 +107,10 @@
   <section>
     <p class="step">3. Edit, Update & Delete</p>
     <h2>Cloth collection items <span id="prodCount" class="tag">0</span></h2>
-    <p class="hint" style="margin-top:0">Edit name, price, category, or tag inline, change photo, reorder, or delete, then click Save & Update Website.</p>
+    <p class="hint" style="margin-top:0">Already-added products load below. Edit name, price, category, tag, or photo directly, reorder, or delete, then click Save & update website.</p>
+    <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap">
+      <button type="button" class="btn light sm" id="reloadProdsBtn">Reload saved items</button>
+    </div>
     <div id="prodList" class="list" style="margin-top:14px"></div>
     <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
       <button type="button" class="btn" id="saveProdsBtn" disabled>Save & update website</button>
@@ -123,11 +128,32 @@
   let shopProducts = [];
   const pendingProdFiles = new Map();
 
+  const catSelect = $("prodCategorySelect");
+  const catCustom = $("prodCategoryCustom");
+
+  catSelect?.addEventListener("change", () => {
+    const isCustom = catSelect.value === "__custom__";
+    catCustom.hidden = !isCustom;
+    if (isCustom) catCustom.focus();
+  });
+
+  function getSelectedCategory() {
+    if (!catSelect) return "Handcrafted Embroidery";
+    if (catSelect.value === "__custom__") {
+      return catCustom?.value.trim() || "Handcrafted Embroidery";
+    }
+    return catSelect.value;
+  }
+
   function escAttr(v) {
     return String(v || "")
       .replace(/&/g, "\x26amp;")
       .replace(/"/g, "\x26quot;")
       .replace(/</g, "\x26lt;");
+  }
+
+  function isPresetCategory(cat) {
+    return cat === "Custom Printed Shirts" || cat === "Handcrafted Embroidery";
   }
 
   function renderShopProductsAdmin() {
@@ -136,16 +162,26 @@
     if (!list) return;
     if (count) count.textContent = shopProducts.length;
     if (!shopProducts.length) {
-      list.innerHTML = '<p class="hint">No cloth items yet. Add one above and click Save & update website.</p>';
+      list.innerHTML = '<p class="hint">No saved cloth items found yet. Add one above and click Save & update website, or click Reload saved items.</p>';
       return;
     }
-    list.innerHTML = shopProducts.map((p, idx) => `
+    list.innerHTML = shopProducts.map((p, idx) => {
+      const catVal = p.category || "Handcrafted Embroidery";
+      const customMode = !isPresetCategory(catVal);
+      return `
       <div class="item">
-        <img src="${escAttr(p.image_path)}" alt="">
+        <img src="${escAttr(p.image_path)}" alt="${escAttr(p.name)}">
         <div class="fields">
           <input type="text" data-pfield="name" data-pidx="${idx}" value="${escAttr(p.name)}" placeholder="Item name" aria-label="Item name">
           <input type="number" data-pfield="price" data-pidx="${idx}" value="${p.price || 0}" placeholder="Price" aria-label="Price">
-          <input type="text" data-pfield="category" data-pidx="${idx}" list="categoryPresets" value="${escAttr(p.category)}" placeholder="Category" aria-label="Category">
+          <div class="cat-cell">
+            <select data-pcat-select="${idx}" aria-label="Category">
+              <option value="Custom Printed Shirts" ${catVal === "Custom Printed Shirts" ? "selected" : ""}>Custom Printed Shirts</option>
+              <option value="Handcrafted Embroidery" ${catVal === "Handcrafted Embroidery" ? "selected" : ""}>Handcrafted Embroidery</option>
+              <option value="__custom__" ${customMode ? "selected" : ""}>Other (type custom)</option>
+            </select>
+            <input type="text" data-pfield="category" data-pidx="${idx}" value="${escAttr(catVal)}" placeholder="Custom category" aria-label="Custom category" ${customMode ? "" : "hidden"}>
+          </div>
           <input type="text" data-pfield="tag" data-pidx="${idx}" value="${escAttr(p.tag)}" placeholder="Tag" aria-label="Tag">
         </div>
         <div class="acts">
@@ -155,20 +191,33 @@
           <button type="button" data-pdel="${idx}" aria-label="Delete item">✕</button>
         </div>
       </div>
-    `).join("");
+    `;
+    }).join("");
   }
 
   async function loadProductsFromSupabase() {
-    if (!sb) return;
+    const msg = $("prodMsg");
+    if (!sb) {
+      if (msg) { msg.className = "msg err"; msg.textContent = "Supabase client not initialized."; }
+      return;
+    }
     const { data, error } = await sb
       .from("products")
       .select("id, position, name, category, price, tag, image_path")
       .order("position", { ascending: true });
-    if (!error && Array.isArray(data)) {
-      shopProducts = data;
-      renderShopProductsAdmin();
+    if (error) {
+      if (msg) { msg.className = "msg err"; msg.textContent = `Could not load products: ${error.message}`; }
+      return;
+    }
+    shopProducts = Array.isArray(data) ? data : [];
+    renderShopProductsAdmin();
+    if (msg) {
+      msg.className = "msg";
+      msg.textContent = shopProducts.length ? `Loaded ${shopProducts.length} saved cloth item(s).` : "No items in public.products yet.";
     }
   }
+
+  $("reloadProdsBtn")?.addEventListener("click", loadProductsFromSupabase);
 
   $("prodList")?.addEventListener("input", e => {
     const idx = Number(e.target.dataset.pidx);
@@ -179,6 +228,25 @@
   });
 
   $("prodList")?.addEventListener("change", e => {
+    const catSelectIdx = Number(e.target.dataset.pcatSelect);
+    if (!Number.isNaN(catSelectIdx) && shopProducts[catSelectIdx]) {
+      const rowEl = e.target.closest(".item");
+      const customInp = rowEl?.querySelector('input[data-pfield="category"]');
+      if (e.target.value === "__custom__") {
+        if (customInp) {
+          customInp.hidden = false;
+          customInp.focus();
+        }
+      } else {
+        shopProducts[catSelectIdx].category = e.target.value;
+        if (customInp) {
+          customInp.hidden = true;
+          customInp.value = e.target.value;
+        }
+      }
+      return;
+    }
+
     const idx = Number(e.target.dataset.preplace);
     const file = e.target.files?.[0];
     if (!Number.isNaN(idx) && file && shopProducts[idx]) {
@@ -211,10 +279,11 @@
   });
 
   $("addProdBtn")?.addEventListener("click", () => {
-    const msg = $("addMsg"); msg.className = "msg";
+    const msg = $("addMsg");
+    msg.className = "msg";
     const file = $("prodFile")?.files?.[0];
     const name = $("prodName")?.value.trim();
-    const category = $("prodCategory")?.value.trim() || "Handcrafted Embroidery";
+    const category = getSelectedCategory();
     const price = Number($("prodPrice")?.value);
     const tag = $("prodTag")?.value.trim() || "MADE WITH CARE";
 
@@ -231,13 +300,26 @@
     shopProducts.push({ position: shopProducts.length, name, category, price, tag, image_path: previewUrl });
     renderShopProductsAdmin();
 
-    $("prodFile").value = ""; $("prodName").value = ""; $("prodCategory").value = ""; $("prodPrice").value = ""; $("prodTag").value = "";
+    $("prodFile").value = "";
+    $("prodName").value = "";
+    $("prodPrice").value = "";
+    $("prodTag").value = "";
+    if (catSelect) catSelect.value = "Custom Printed Shirts";
+    if (catCustom) {
+      catCustom.value = "";
+      catCustom.hidden = true;
+    }
     msg.textContent = `Added “${name}” to list. Click Save & update website below to publish.`;
   });
 
   $("saveProdsBtn")?.addEventListener("click", async () => {
-    const msg = $("prodMsg"); msg.className = "msg";
-    if (!sb || !isAdmin) { msg.className = "msg err"; msg.textContent = "Sign in as admin first."; return; }
+    const msg = $("prodMsg");
+    msg.className = "msg";
+    if (!sb || !isAdmin) {
+      msg.className = "msg err";
+      msg.textContent = "Sign in as admin first.";
+      return;
+    }
     msg.textContent = "Uploading photos and saving cloth collection…";
     $("saveProdsBtn").disabled = true;
 
@@ -273,14 +355,16 @@
       await loadProductsFromSupabase();
       msg.textContent = `Updated ${shopProducts.length} cloth item(s) on the live website!`;
     } catch (e) {
-      msg.className = "msg err"; msg.textContent = e.message || "Could not save cloth collection.";
+      msg.className = "msg err";
+      msg.textContent = e.message || "Could not save cloth collection.";
     } finally {
       $("saveProdsBtn").disabled = !isAdmin;
     }
   });
 
   async function verifyAdmin(authUser) {
-    isAdmin = false; currentUser = authUser || null;
+    isAdmin = false;
+    currentUser = authUser || null;
     if (!authUser || !sb) return false;
     const { data, error } = await sb.from("profiles").select("is_admin, role").eq("id", authUser.id).maybeSingle();
     if (error) return false;
@@ -300,11 +384,20 @@
   }
 
   $("loginBtn").addEventListener("click", async () => {
-    const msg = $("srvMsg"); msg.className = "msg";
-    try { const { error } = await sb.auth.signInWithPassword({ email: $("fEmail").value.trim(), password: $("fPass").value }); if (error) throw error; }
-    catch (e) { msg.className = "msg err"; msg.textContent = e.message || "Sign in failed."; }
+    const msg = $("srvMsg");
+    msg.className = "msg";
+    try {
+      const { error } = await sb.auth.signInWithPassword({ email: $("fEmail").value.trim(), password: $("fPass").value });
+      if (error) throw error;
+    } catch (e) {
+      msg.className = "msg err";
+      msg.textContent = e.message || "Sign in failed.";
+    }
   });
-  $("logoutBtn").addEventListener("click", async () => { if (sb) await sb.auth.signOut(); });
+
+  $("logoutBtn").addEventListener("click", async () => {
+    if (sb) await sb.auth.signOut();
+  });
 
   (async () => {
     if (!sb) return;
@@ -315,7 +408,7 @@
     sb.auth.onAuthStateChange(async (_e, nextSession) => {
       await verifyAdmin(nextSession?.user || null);
       syncLogin();
-      if (isAdmin) await loadProductsFromSupabase();
+      await loadProductsFromSupabase();
     });
   })();
 })();
