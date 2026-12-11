@@ -1,12 +1,12 @@
 const WHATSAPP_NUMBER = "916302026938"; // Add your WhatsApp number with country code, e.g. 919876543210
 const CURRENCY = "INR";
 
-// Demo products and prices: replace with your actual inventory.
-const products = [
+// Fallback starter products (used only if Supabase public.products is empty/unreachable)
+let products = [
   {
     id: 1,
     name: "The Heritage Blouse",
-    category: "Hand embroidery",
+    category: "Handcrafted Embroidery",
     price: 2499,
     tag: "HAND EMBROIDERED",
     image: "https://i.ibb.co/S4DKHGTD/sabze-asemooni-pindown-io-1792752158.webp"
@@ -14,39 +14,39 @@ const products = [
   {
     id: 2,
     name: "The Art Tee",
-    category: "Hand-painted clothing",
+    category: "Handcrafted Embroidery",
     price: 899,
     tag: "PAINTED BY HAND",
-    image:"https://i.ibb.co/TDPsRr21/humairaus91-pindown-io-1792752241.webp"
+    image: "https://i.ibb.co/TDPsRr21/humairaus91-pindown-io-1792752241.webp"
   },
   {
     id: 3,
     name: "The Botanical Edit",
-    category: "Custom embroidery",
+    category: "Handcrafted Embroidery",
     price: 1899,
     tag: "MADE WITH CARE",
-    image:  href="https://i.ibb.co/WpxcshzF/maryroseb2-pindown-io-1792752182.jpg"
+    image: "https://i.ibb.co/WpxcshzF/maryroseb2-pindown-io-1792752182.jpg"
   },
   {
     id: 4,
     name: "WOLF & FEATURE TEE",
-    category: "printed wears",
+    category: "Custom Printed Shirts",
     price: 1099,
     tag: "PRINT YOU CAN WEAR",
-    image:"https://i.ibb.co/S4nMhQWL/kabhiraj131-pindown-io-1792752319.webp"
+    image: "https://i.ibb.co/S4nMhQWL/kabhiraj131-pindown-io-1792752319.webp"
   },
   {
     id: 5,
     name: "The Signature Stitch",
-    category: " printed t-shirt detail",
+    category: "Custom Printed Shirts",
     price: 1599,
     tag: "SMALL-BATCH CRAFT",
-    image: "https://i.ibb.co/HLxHcDWB/josimabout-pindown-io-1792752272.jpg" 
+    image: "https://i.ibb.co/HLxHcDWB/josimabout-pindown-io-1792752272.jpg"
   },
   {
     id: 6,
     name: "Your Own Creation",
-    category: "Personalized design",
+    category: "Custom Printed Shirts",
     price: 1499,
     tag: "MADE FOR YOU",
     image: "https://i.ibb.co/Fk1gRBK1/Whats-App-Image-2026-12-03-at-6-37-29-AM.jpg"
@@ -587,5 +587,27 @@ window.eloraCart = {
   });
 
   renderProducts();
+  async function loadProductsFromSupabase() {
+  const sb = typeof window.getEloraSupabase === "function" ? window.getEloraSupabase() : null;
+  if (!sb) return;
+  const { data, error } = await sb
+    .from("products")
+    .select("id, position, name, category, price, tag, image_path")
+    .order("position", { ascending: true });
+
+  if (!error && Array.isArray(data) && data.length > 0) {
+    products = data.map((row, idx) => ({
+      id: row.id ?? idx + 1,
+      name: row.name || "",
+      category: row.category || "Handcrafted Embroidery",
+      price: Number(row.price) || 0,
+      tag: row.tag || "MADE WITH CARE",
+      image: row.image_path || ""
+    }));
+    renderProducts();
+  }
+}
+
+loadProductsFromSupabase();
   if (typeof ScrollTrigger !== "undefined") ScrollTrigger.refresh();
 })();
