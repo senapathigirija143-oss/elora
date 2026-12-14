@@ -410,7 +410,7 @@
   <dialog class="auth-dialog" id="authDialog" aria-labelledby="authTitle">
     <button class="auth-close" type="button" data-close aria-label="Close">✕</button>
     <div class="auth-body">
-      <p class="eyebrow">ELORA ART &amp; THREAD</p>
+      <p class="eyebrow">ELORA ART & THREAD</p>
       <h2 id="authTitle">Welcome back</h2>
 
       <div class="auth-tabs" id="authTabs" role="tablist">
@@ -418,18 +418,23 @@
         <button type="button" role="tab" data-tab="signup" aria-selected="false">Create account</button>
       </div>
 
-      <p class="auth-unavailable" id="authUnavailable" hidden>Sign-in needs the ELORA server to be running. Start it with <strong>node server.js</strong> and open the site from that address.</p>
+      <p class="auth-unavailable" id="authUnavailable" hidden>Sign-in needs Supabase Auth to be configured on this site.</p>
 
+      <!-- SIGN IN -->
       <form class="auth-form" id="signinForm" data-view="signin" novalidate>
         <label>Email<input type="text" name="email" autocomplete="username" inputmode="email" placeholder="you@example.com" required></label>
         <label>Password
           <span class="auth-pass"><input type="password" name="password" autocomplete="current-password" required><button type="button" data-toggle-pass aria-pressed="false">Show</button></span>
         </label>
+        <div style="display:flex;justify-content:flex-end;margin:-4px 0 6px">
+          <button type="button" id="openForgotBtn" style="background:none;border:0;padding:0;font:inherit;font-size:.82rem;text-decoration:underline;cursor:pointer;color:inherit">Forgot password?</button>
+        </div>
         <p class="auth-error" role="alert"></p>
         <button class="button button-dark auth-submit" type="submit">SIGN IN</button>
         <p class="auth-note">Shop admin? Use your admin email and password here too.</p>
       </form>
 
+      <!-- CREATE ACCOUNT -->
       <form class="auth-form" id="signupForm" data-view="signup" hidden novalidate>
         <label>Full name<input type="text" name="name" autocomplete="name" required></label>
         <div class="auth-two">
@@ -441,10 +446,44 @@
           <span class="auth-pass"><input type="password" name="password" autocomplete="new-password" minlength="8" required><button type="button" data-toggle-pass aria-pressed="false">Show</button></span>
         </label>
         <p class="auth-error" role="alert"></p>
-        <button class="button button-dark auth-submit" type="submit">CREATE ACCOUNT</button>
-        <p class="auth-note">We use these details only to handle your orders and enquiries.</p>
+        <button class="button button-dark auth-submit" type="submit">SEND OTP & CREATE ACCOUNT</button>
+        <p class="auth-note">We send a 8-digit email OTP to verify your new customer account.</p>
       </form>
 
+      <!-- VERIFY SIGN-UP OTP -->
+      <form class="auth-form" id="verifySignupForm" data-view="verifySignup" hidden novalidate>
+        <p class="auth-note" id="signupOtpHint">Enter the 8-digit verification code sent to your email.</p>
+<label>8-digit Email OTP<input type="text" name="otp" inputmode="numeric" maxlength="8" placeholder="12345678" required></label>
+        <p class="auth-error" role="alert"></p>
+        <button class="button button-dark auth-submit" type="submit">VERIFY OTP</button>
+        <button class="button button-light" id="resendSignupOtpBtn" type="button" style="border:1px solid var(--line)">RESEND OTP</button>
+      </form>
+
+      <!-- FORGOT PASSWORD (SEND OTP -> VERIFY OTP + NEW PASSWORD TWICE) -->
+      <form class="auth-form" id="forgotForm" data-view="forgotPassword" hidden novalidate>
+        <div id="forgotStepEmail">
+          <p class="auth-note">Enter your registered email to receive a 8-digit password reset OTP.</p>
+          <label>Registered email<input type="email" name="email" autocomplete="email" placeholder="you@example.com" required></label>
+          <button class="button button-dark auth-submit" id="sendResetOtpBtn" type="button">SEND RESET OTP</button>
+        </div>
+
+        <div id="forgotStepReset" hidden>
+          <p class="auth-note" id="resetOtpHint">Enter the 8-digit OTP and create your new password twice.</p>
+          <label>8-digit Recovery OTP<input type="text" name="otp" inputmode="numeric" maxlength="8" placeholder="12345678" required></label>
+          <label>New password (8 or more characters)
+            <span class="auth-pass"><input type="password" name="newPassword1" autocomplete="new-password" minlength="8" required><button type="button" data-toggle-pass aria-pressed="false">Show</button></span>
+          </label>
+          <label>Confirm new password
+            <span class="auth-pass"><input type="password" name="newPassword2" autocomplete="new-password" minlength="8" required><button type="button" data-toggle-pass aria-pressed="false">Show</button></span>
+          </label>
+          <button class="button button-dark auth-submit" id="confirmResetBtn" type="button">VERIFY OTP & SET NEW PASSWORD</button>
+        </div>
+
+        <p class="auth-error" role="alert"></p>
+        <button class="button button-light" id="backToSigninBtn" type="button" style="border:1px solid var(--line)">BACK TO SIGN IN</button>
+      </form>
+
+      <!-- ACCOUNT PROFILE -->
       <div id="accountView" data-view="account" hidden>
         <p class="auth-who" id="authWho"></p>
         <form class="auth-form" id="detailsForm" novalidate>

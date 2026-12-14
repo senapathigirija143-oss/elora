@@ -293,3 +293,13 @@ http.createServer((req, res) => {
   if (url.pathname.startsWith("/api/")) return api(req, res, url).catch(e => send(res, 500, { error: "Server error." }));
   serveStatic(req, res, url);
 }).listen(PORT, () => console.log(`ELORA server running on http://localhost:${PORT}  (admin: /admin.html)`));
+
+// Example if server.js checks an allowed file list:
+const ALLOWED_FILES = new Set([
+  "index.html",
+  "admin.html",
+  "admin-carousel.html",
+  "admin-products.html",
+  "customer-auth.html",
+  // ...keep your other css/js/image files
+]);

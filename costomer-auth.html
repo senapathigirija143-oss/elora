@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ELORA — Customer Account</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<style>
+  :root { --paper:#f6f0e8; --paper-dark:#e9dfd2; --rose:#dcb7ac; --green:#244b3d; --green-dark:#19362c; --ink:#28251f; --muted:#746d63; --line:rgba(40,37,31,.17); }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:400 15px/1.6 "DM Sans", sans-serif; }
+  [hidden] { display:none !important; }
+  header { padding:24px 6vw; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; }
+  .nav-link { font-size:.72rem; letter-spacing:.14em; text-transform:uppercase; color:var(--green); text-decoration:none; }
+  main { max-width:460px; margin:42px auto; padding:0 20px 80px; }
+  .card { background:#fbf8f3; border:1px solid var(--line); padding:28px; }
+  h1 { margin:0 0 6px; font:400 1.75rem "Playfair Display", Georgia, serif; }
+  h1 em { color:var(--green); }
+  .sub { font-size:.82rem; color:var(--muted); margin:0 0 20px; }
+  .tabs { display:grid; grid-template-columns:1fr 1fr; border:1px solid var(--line); margin-bottom:20px; }
+  .tab { padding:10px; border:0; background:transparent; font:inherit; font-size:.72rem; letter-spacing:.12em; text-transform:uppercase; cursor:pointer; }
+  .tab.is-active { background:var(--green); color:#fff; }
+  label { display:grid; gap:6px; font-size:.78rem; margin-bottom:14px; }
+  input { width:100%; padding:11px 12px; border:1px solid var(--line); background:rgba(246,240,232,.6); font:inherit; color:var(--ink); }
+  .btn { width:100%; padding:13px 18px; border:0; background:var(--green); color:#fff; font:inherit; font-size:.72rem; letter-spacing:.12em; text-transform:uppercase; cursor:pointer; margin-top:4px; }
+  .btn:hover { background:var(--green-dark); }
+  .btn.light { background:transparent; color:var(--ink); border:1px solid var(--line); margin-top:10px; }
+  .btn:disabled { opacity:.45; cursor:default; }
+  .link-btn { background:none; border:0; padding:0; color:var(--green); font:inherit; font-size:.78rem; text-decoration:underline; cursor:pointer; margin-bottom:14px; }
+  .msg { font-size:.8rem; margin:12px 0 0; min-height:1.2em; color:var(--green-dark); }
+  .msg.err { color:#9b2c2c; }
+</style>
+</head>
+<body>
+<header>
+  <a class="nav-link" href="index.html">← Back to ELORA Shop</a>
+  <span style="font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)">Customer Portal</span>
+</header>
+
+<main>
+  <div class="card">
+    <h1>ELORA <em>account</em></h1>
+    <p class="sub">Sign in to your account, or create a new customer account with email OTP verification.</p>
+
+    <!-- Signed-in state -->
+    <div id="signedInBox" hidden>
+      <p id="welcomeText" style="margin-top:0"></p>
+      <a class="btn" href="index.html" style="display:block;text-align:center;text-decoration:none">Continue Shopping</a>
+      <button type="button" class="btn light" id="signOutBtn">Sign Out</button>
+    </div>
+
+    <!-- Auth Forms -->
+    <div id="authContainer">
+      <div class="tabs" id="authTabs">
+        <button type="button" class="tab is-active" data-view="loginView">Sign In</button>
+        <button type="button" class="tab" data-view="signupView">Create Account</button>
+      </div>
+
+      <!-- 1. Returning Customer Sign-In -->
+      <form id="loginView">
+        <label>Email
+          <input type="email" id="loginEmail" required placeholder="you@example.com" autocomplete="email">
+        </label>
+        <label>Password
+          <input type="password" id="loginPass" required placeholder="Enter your password" autocomplete="current-password">
+        </label>
+        <button type="button" class="link-btn" id="openForgotBtn">Forgot password?</button>
+        <button type="submit" class="btn" id="loginSubmit">Sign In</button>
+      </form>
+
+      <!-- 2. First-Time Customer Sign-Up -->
+      <form id="signupView" hidden>
+        <label>Full Name
+          <input type="text" id="regName" required placeholder="Your full name">
+        </label>
+        <label>Phone Number
+          <input type="tel" id="regPhone" required placeholder="+91 98765 43210">
+        </label>
+        <label>Email
+          <input type="email" id="regEmail" required placeholder="you@example.com" autocomplete="email">
+        </label>
+        <label>Create Password (min 6 characters)
+          <input type="password" id="regPass" required minlength="6" placeholder="Create a password" autocomplete="new-password">
+        </label>
+        <button type="submit" class="btn" id="regSubmit">Send Verification OTP</button>
+      </form>
+
+      <!-- 3. Verify Sign-Up OTP -->
+      <form id="verifySignupView" hidden>
+        <p class="sub" id="signupOtpHint">Enter the 6-digit OTP sent to your email.</p>
+        <label>6-Digit Email OTP
+          <input type="text" id="signupOtpCode" inputmode="numeric" maxlength="6" required placeholder="123456">
+        </label>
+        <button type="submit" class="btn" id="verifySignupBtn">Verify & Activate Account</button>
+        <button type="button" class="btn light" id="resendSignupOtpBtn">Resend OTP</button>
+      </form>
+
+      <!-- 4. Forgot Password — Step A: Enter Email -->
+      <form id="forgotEmailView" hidden>
+        <p class="sub">Enter your registered email to receive a password reset OTP.</p>
+        <label>Registered Email
+          <input type="email" id="forgotEmail" required placeholder="you@example.com">
+        </label>
+        <button type="submit" class="btn" id="sendResetOtpBtn">Send Reset OTP</button>
+        <button type="button" class="btn light" id="backToLogin1">Back to Sign In</button>
+      </form>
+
+      <!-- 5. Forgot Password — Step B: Verify OTP + New Password Twice -->
+      <form id="resetPassView" hidden>
+        <p class="sub" id="resetOtpHint">Enter the 6-digit OTP from your email and choose a new password.</p>
+        <label>6-Digit Recovery OTP
+          <input type="text" id="resetOtpCode" inputmode="numeric" maxlength="6" required placeholder="123456">
+        </label>
+        <label>New Password (min 6 characters)
+          <input type="password" id="newPass1" required minlength="6" placeholder="Enter new password" autocomplete="new-password">
+        </label>
+        <label>Confirm New Password
+          <input type="password" id="newPass2" required minlength="6" placeholder="Re-enter new password" autocomplete="new-password">
+        </label>
+        <button type="submit" class="btn" id="confirmResetBtn">Verify OTP & Update Password</button>
+        <button type="button" class="btn light" id="backToLogin2">Cancel</button>
+      </form>
+    </div>
+
+    <p class="msg" id="authMsg" role="status"></p>
+  </div>
+</main>
+
+<script>
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const sb = typeof window.getEloraSupabase === "function" ? window.getEloraSupabase() : null;
+  let pendingSignupEmail = "";
+  let pendingResetEmail = "";
+
+  const views = ["loginView", "signupView", "verifySignupView", "forgotEmailView", "resetPassView"];
+
+  function setMsg(text, isErr = false) {
+    const el = $("authMsg");
+    el.textContent = text || "";
+    el.className = isErr ? "msg err" : "msg";
+  }
+
+  function showView(viewId) {
+    views.forEach(v => { $(v).hidden = v !== viewId; });
+    $("authTabs").hidden = !(viewId === "loginView" || viewId === "signupView");
+    document.querySelectorAll("#authTabs .tab").forEach(t => {
+      t.classList.toggle("is-active", t.dataset.view === viewId);
+    });
+    setMsg("");
+  }
+
+  $("authTabs").addEventListener("click", e => {
+    const tab = e.target.closest("[data-view]");
+    if (tab) showView(tab.dataset.view);
+  });
+
+  $("openForgotBtn").addEventListener("click", () => {
+    $("forgotEmail").value = $("loginEmail").value.trim();
+    showView("forgotEmailView");
+  });
+  $("backToLogin1").addEventListener("click", () => showView("loginView"));
+  $("backToLogin2").addEventListener("click", () => showView("loginView"));
+
+  // 1. Returning Customer Sign-In
+  $("loginView").addEventListener("submit", async e => {
+    e.preventDefault();
+    if (!sb) return;
+    setMsg("Signing in…");
+    const email = $("loginEmail").value.trim();
+    const password = $("loginPass").value;
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) {
+      setMsg(error.message, true);
+      return;
+    }
+    setMsg("Signed in! Redirecting to shop…");
+    setTimeout(() => { window.location.href = "index.html"; }, 700);
+  });
+
+  // 2. First-Time Customer Sign-Up (sends OTP)
+  $("signupView").addEventListener("submit", async e => {
+    e.preventDefault();
+    if (!sb) return;
+    setMsg("Creating account and sending OTP…");
+    const full_name = $("regName").value.trim();
+    const phone = $("regPhone").value.trim();
+    const email = $("regEmail").value.trim();
+    const password = $("regPass").value;
+
+    const { error } = await sb.auth.signUp({
+      email,
+      password,
+      options: { data: { full_name, phone, role: "customer" } }
+    });
+    if (error) {
+      setMsg(error.message, true);
+      return;
+    }
+    pendingSignupEmail = email;
+    $("signupOtpHint").textContent = `Enter the 6-digit OTP sent to ${email}.`;
+    showView("verifySignupView");
+    setMsg("OTP sent! Check your email inbox.");
+  });
+
+  // 3. Verify Sign-Up OTP
+  $("verifySignupView").addEventListener("submit", async e => {
+    e.preventDefault();
+    if (!sb || !pendingSignupEmail) return;
+    setMsg("Verifying OTP…");
+    const token = $("signupOtpCode").value.trim();
+    const { error } = await sb.auth.verifyOtp({
+      email: pendingSignupEmail,
+      token,
+      type: "signup"
+    });
+    if (error) {
+      setMsg(error.message, true);
+      return;
+    }
+    setMsg("Email verified! Account active. Redirecting…");
+    setTimeout(() => { window.location.href = "index.html"; }, 800);
+  });
+
+  $("resendSignupOtpBtn").addEventListener("click", async () => {
+    if (!sb || !pendingSignupEmail) return;
+    setMsg("Resending OTP…");
+    const { error } = await sb.auth.resend({ type: "signup", email: pendingSignupEmail });
+    if (error) setMsg(error.message, true);
+    else setMsg("A new OTP has been sent to your email.");
+  });
+
+  // 4. Forgot Password — Send Recovery OTP
+  $("forgotEmailView").addEventListener("submit", async e => {
+    e.preventDefault();
+    if (!sb) return;
+    setMsg("Sending password reset OTP…");
+    const email = $("forgotEmail").value.trim();
+    const { error } = await sb.auth.resetPasswordForEmail(email);
+    if (error) {
+      setMsg(error.message, true);
+      return;
+    }
+    pendingResetEmail = email;
+    $("resetOtpHint").textContent = `Enter the 6-digit recovery OTP sent to ${email}.`;
+    showView("resetPassView");
+    setMsg("Recovery OTP sent to your email.");
+  });
+
+  // 5. Verify Recovery OTP & Set New Password (entered twice)
+  $("resetPassView").addEventListener("submit", async e => {
+    e.preventDefault();
+    if (!sb || !pendingResetEmail) return;
+    const token = $("resetOtpCode").value.trim();
+    const p1 = $("newPass1").value;
+    const p2 = $("newPass2").value;
+
+    if (p1 !== p2) {
+      setMsg("Passwords do not match. Please enter the same new password twice.", true);
+      return;
+    }
+
+    setMsg("Verifying OTP and updating password…");
+    const { error: otpErr } = await sb.auth.verifyOtp({
+      email: pendingResetEmail,
+      token,
+      type: "recovery"
+    });
+    if (otpErr) {
+      setMsg(otpErr.message, true);
+      return;
+    }
+
+    const { error: upErr } = await sb.auth.updateUser({ password: p1 });
+    if (upErr) {
+      setMsg(upErr.message, true);
+      return;
+    }
+
+    await sb.auth.signOut();
+    $("loginEmail").value = pendingResetEmail;
+    $("loginPass").value = "";
+    showView("loginView");
+    setMsg("Password updated! Please sign in with your new password.");
+  });
+
+  $("signOutBtn").addEventListener("click", async () => {
+    if (!sb) return;
+    await sb.auth.signOut();
+    $("signedInBox").hidden = true;
+    $("authContainer").hidden = false;
+    showView("loginView");
+    setMsg("Signed out.");
+  });
+
+  (async () => {
+    if (!sb) return;
+    const { data: { session } } = await sb.auth.getSession();
+    if (session?.user) {
+      const name = session.user.user_metadata?.full_name || session.user.email;
+      $("welcomeText").textContent = `Signed in as ${name} (${session.user.email}).`;
+      $("authContainer").hidden = true;
+      $("signedInBox").hidden = false;
+    }
+  })();
+})();
+</script>
+</body>
+</html>

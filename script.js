@@ -611,3 +611,28 @@ window.eloraCart = {
 loadProductsFromSupabase();
   if (typeof ScrollTrigger !== "undefined") ScrollTrigger.refresh();
 })();
+
+async function syncCustomerAccountUI() {
+  const link = document.getElementById("accountLink");
+  const sb = typeof window.getEloraSupabase === "function" ? window.getEloraSupabase() : null;
+  if (!link || !sb) return;
+
+  const { data: { session } } = await sb.auth.getSession();
+  const user = session?.user;
+  if (user) {
+    const label = user.user_metadata?.full_name || user.email || "Account";
+    link.textContent = label;
+    const nameInput = document.querySelector('input[name="customerName"], #customerName');
+    const phoneInput = document.querySelector('input[name="customerPhone"], #customerPhone');
+    if (nameInput && !nameInput.value && user.user_metadata?.full_name) {
+      nameInput.value = user.user_metadata.full_name;
+    }
+    if (phoneInput && !phoneInput.value && user.user_metadata?.phone) {
+      phoneInput.value = user.user_metadata.phone;
+    }
+  } else {
+    link.textContent = "Sign In";
+  }
+}
+
+syncCustomerAccountUI();
